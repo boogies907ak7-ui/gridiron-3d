@@ -362,6 +362,7 @@ body[data-stadium="night"] canvas{filter:saturate(1.18) brightness(.78) contrast
 #g3Intro .g3-intro-watch{display:inline-flex;align-items:center;gap:8px;margin:-17px 0 24px 0;color:#d9f47a;text-decoration:none;font-size:9px;font-weight:1000;letter-spacing:.13em;border-bottom:1px solid rgba(201,240,82,.55);padding:0 0 5px;text-shadow:0 2px 12px #000}
 #g3Intro .g3-intro-watch:hover{color:#fff;border-color:#fff}
 #g3Intro .g3-intro-video iframe{background:#05080d}
+#g3Intro .g3-intro-video:after{content:"NFL HIGHLIGHTS\\A OPEN ON YOUTUBE";white-space:pre;position:absolute;inset:0;display:grid;place-content:center;text-align:center;color:#d9f47a;font-size:clamp(18px,2.8vw,36px);font-weight:1000;line-height:1.6;letter-spacing:.16em;text-shadow:0 4px 22px #000;pointer-events:none}
 #g3Intro .g3-intro-vignette{position:absolute;inset:0;z-index:-2;background:linear-gradient(90deg,rgba(3,7,12,.94) 0%,rgba(4,9,16,.72) 34%,rgba(3,7,12,.16) 73%,rgba(3,7,12,.52) 100%),linear-gradient(0deg,rgba(2,5,9,.94) 0%,transparent 38%,rgba(2,5,9,.36) 100%),radial-gradient(ellipse at 60% 43%,transparent 15%,rgba(0,0,0,.35) 100%)}
 #g3Intro .g3-intro-grain{position:absolute;inset:0;z-index:-1;opacity:.14;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.32'/%3E%3C/svg%3E")}
 #g3Intro .g3-intro-top{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:clamp(17px,3vw,34px) clamp(20px,5vw,72px);z-index:2;border-bottom:1px solid rgba(255,255,255,.1)}
@@ -3285,13 +3286,13 @@ if(MH.boothStyle&&$('commentaryStyle'))$('commentaryStyle').value=MH.boothStyle;
   active=(index+clips.length)%clips.length;
   const clip=clips[active];
   name.textContent=clip.name;line.textContent=clip.line;number.textContent=clip.number;
-  if(player){
-   player.title=clip.name+' official football highlights';
-   // The privacy-enhanced host plus an explicit referrer policy fixes common YouTube 153 configuration failures.
-   const params=new URLSearchParams({autoplay:'1',mute:'1',controls:'0',playsinline:'1',rel:'0',modestbranding:'1',loop:'1',playlist:clip.video});
-   player.src='https://www.youtube-nocookie.com/embed/'+clip.video+'?'+params.toString();
+  // NFL highlights are blocked from playback in external embeds by the rights holder.
+  // Keep the intro self-contained and send viewers to the official YouTube page.
+  if(watch){
+   watch.href=clip.watch;
+   watch.textContent='WATCH '+clip.name+' ON YOUTUBE ↗';
+   watch.setAttribute('aria-label','Watch '+clip.name+' highlights on YouTube');
   }
-  if(watch){watch.href=clip.watch;watch.textContent='VIDEO NOT PLAYING? OPEN '+clip.name+' HIGHLIGHT ↗';}
   root.querySelectorAll('[data-g3-intro-clip]').forEach(button=>button.setAttribute('aria-pressed',String(Number(button.dataset.g3IntroClip)===active)));
  }
  function enter(){
@@ -3299,7 +3300,6 @@ if(MH.boothStyle&&$('commentaryStyle'))$('commentaryStyle').value=MH.boothStyle;
   root.classList.add('g3-intro-leaving');
   window.setTimeout(()=>{root.hidden=true;root.classList.remove('g3-intro-leaving');},720);
   document.body.classList.add('g3-intro-complete');
-  if(player)player.src='about:blank';
  }
  root.addEventListener('click',event=>{
   const enterButton=event.target.closest('[data-g3-intro-enter]');
