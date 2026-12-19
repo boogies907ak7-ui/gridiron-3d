@@ -2615,7 +2615,7 @@ const hyp=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const netFrames=new Map(),netResults=new Map();
 function netSnapshot(){return {p:PL.map(p=>[p.position.x,p.position.y,p.position.z,p.rotation.y]),b:ball.position.toArray()};}
 function netApplyFrame(f){if(!f||!Array.isArray(f.p)||f.p.length!==PL.length)return;f.p.forEach((v,i)=>{PL[i].position.set(v[0],v[1],v[2]);PL[i].rotation.y=v[3]});ball.position.fromArray(f.b);fx=ball.position.x;cz=ball.position.z;}
-function netWatchPlay(){const n=G.n;$('panel').textContent='Watching your friend’s play live…';return new Promise(resolve=>{let last=0;G.lv={ctl:-1,th:null,throwTo:()=>false};function tick(now){const f=netFrames.get(n);if(f&&f!==last){netApplyFrame(f);last=f;}const result=netResults.get(n);if(result){netApplyFrame(result.frame);netResults.delete(n);netFrames.delete(n);G.lv=null;resolve(result.r);return;}requestAnimationFrame(tick);}requestAnimationFrame(tick);});}
+function netWatchPlay(){const n=G.n;$('panel').textContent='Defense: WASD / arrows to move · Shift sprint · Space tackle · 1–5 switch defender';return new Promise(resolve=>{let target=null,lastSend=0,seq=0,index=11,previous=performance.now();G.lv={ctl:index,th:null,throwTo:k=>{index=[11,12,13,14,18][k]??11;G.lv.ctl=index;return true;}};function tick(now){const dt=Math.min(.05,Math.max(0,(now-previous)/1000));previous=now;const f=netFrames.get(n);if(f)target=f;const result=netResults.get(n);if(result){netApplyFrame(result.frame);netResults.delete(n);netFrames.delete(n);G.lv=null;resolve(result.r);return;}if(target){const alpha=1-Math.exp(-dt*16);target.p.forEach((v,i)=>{const p=PL[i];p.position.x+=(v[0]-p.position.x)*alpha;p.position.y+=(v[1]-p.position.y)*alpha;p.position.z+=(v[2]-p.position.z)*alpha;const angle=v[3]-p.rotation.y;p.rotation.y+=Math.atan2(Math.sin(angle),Math.cos(angle))*alpha;});const v=target.b;ball.position.x+=(v[0]-ball.position.x)*alpha;ball.position.y+=(v[1]-ball.position.y)*alpha;ball.position.z+=(v[2]-ball.position.z)*alpha;fx=ball.position.x;cz=ball.position.z;}if(now-lastSend>=40){const ix=(kd.KeyD||kd.ArrowRight?1:0)-(kd.KeyA||kd.ArrowLeft?1:0)+inp.jx,iy=(kd.KeyW||kd.ArrowUp?1:0)-(kd.KeyS||kd.ArrowDown?1:0)+inp.jy;let x=look.x-C.position.x,z=look.z-C.position.z,m=Math.hypot(x,z)||1;x/=m;z/=m;online.emit('liveInput',{gameNo:n,seq:++seq,index,moveX:x*iy-z*ix,moveZ:z*iy+x*ix,sprint:!!(kd.ShiftLeft||kd.ShiftRight||inp.sp),act:!!G.lv.act});G.lv.act=0;lastSend=now;}requestAnimationFrame(tick);}requestAnimationFrame(tick);});}
 function livePlay(po,pd){if(online&&ONLINE_SIDE!==G.poss)return netWatchPlay();return new Promise(res=>{
  const d=dir(),los=wx(G.pos),rt=TM[G.t[G.poss]][3]-TM[G.t[1-G.poss]][4],hOff=slotT[G.poss]=='human',run=po<2,ai=aiProfile(),blockSeconds=5.0,P=i=>PL[i].position,pp=PL.map(p=>p.position.clone()),
   B=G.lv={car:9,th:null,ph:'live',act:0,cool:{},vel:[],t:0,pass:0,cx:0,k:0,scramble:false,staminaNow:null,qbStart:P(9).clone(),intReturning:false,intPlayer:-1,intStart:null,intStartProgress:0,intReturnY:0,intElapsed:0,blockerMap:{},defenderBlock:{},blockPairs:{},blockUntil:{},userRusher:-1,onlineLive:ONLINE_SIDE!==null&&!!online,netSeq:0,lastNetSend:0,pendingNetAct:false,pendingNetDive:false,pendingThrow:null,remoteSeqSeen:-1,diveState:null,diveCooldown:0,dive:0,rand:mb((G.seed+G.n*977+0x51f15e)|0),frameErrors:0};
@@ -2754,7 +2754,7 @@ function livePlay(po,pd){if(online&&ONLINE_SIDE!==G.poss)return netWatchPlay();r
   let remoteControlledIndex=-1;
   if(B.onlineLive&&remotePacket&&Number.isInteger(remotePacket.index)){
    const candidate=remotePacket.index,remoteOwnsOffense=!hOff&&candidate>=0&&candidate<11;
-   if(!B.intReturning&&remoteOwnsOffense)remoteControlledIndex=candidate;
+   if((!B.intReturning&&remoteOwnsOffense)||(hOff&&candidate>=11&&candidate<22))remoteControlledIndex=candidate;
   }
   const isHumanControlled=index=>index===ctl||index===remoteControlledIndex;
   const moveControlled=(index,vx,vz,sprint)=>{
@@ -2767,7 +2767,7 @@ function livePlay(po,pd){if(online&&ONLINE_SIDE!==G.poss)return netWatchPlay();r
   if(ctl>=0)moveControlled(ctl,ux,uz,!!spd);
   if(B.onlineLive){
    const remoteIndex=remoteControlledIndex;
-   if(remotePacket&&remoteIndex>=0)moveControlled(remoteIndex,Number(remotePacket.moveX)||0,Number(remotePacket.moveZ)||0,!!remotePacket.sprint);
+   if(remotePacket&&remoteIndex>=0&&Date.now()-remotePacket.receivedAt<500)moveControlled(remoteIndex,Number(remotePacket.moveX)||0,Number(remotePacket.moveZ)||0,!!remotePacket.sprint);
    if(now-B.lastNetSend>=50){
     online.emit('playFrame',{n:G.n,frame:netSnapshot()});B.netSeq++;online.emit('liveInput',{gameNo:G.n,seq:B.netSeq,index:ctl,moveX:ux,moveZ:uz,sprint:!!spd,act:B.pendingNetAct,dive:B.pendingNetDive,throwTo:B.pendingThrow});
     B.pendingNetAct=false;B.pendingNetDive=false;B.pendingThrow=null;B.lastNetSend=now;
