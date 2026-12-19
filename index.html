@@ -858,6 +858,7 @@ body[data-stadium="night"] canvas{filter:saturate(1.18) brightness(.78) contrast
   <div class="g3-modal-shade" data-g3-close-setup></div>
   <div class="g3-modal-window" role="dialog" aria-modal="true" aria-label="Game setup">
    <div class="g3-modal-title"><div><div class="g3-eyebrow">BEFORE YOU TAKE THE FIELD</div><h2>GAME SETUP</h2></div><button class="g3-modal-close" data-g3-close-setup aria-label="Close setup">✕</button></div>
+   <p id="setupLoading" role="status">Loading teams and the 3D field…</p>
    <div class="card g3-setup-card"><h1>🏈 Gridiron 3D</h1>
 <p>Take the field in a broadcast-style 3D stadium. Call plays, scramble, throw to receivers, make tackles and defend against a smarter opponent.</p>
 <label>Home team<select id="th"></select></label><label>Away team<select id="ta"></select></label>
@@ -890,6 +891,62 @@ body[data-stadium="night"] canvas{filter:saturate(1.18) brightness(.78) contrast
 </div>
 <div id="mhWeatherFX" aria-hidden="true"></div>
 <div id="mhHalftimeOverlay" hidden aria-hidden="true"><div class="mh-halftime-card"><div class="mh-halftime-kicker">GRIDIRON 3D · HALFTIME REPORT</div><h2 id="mhHalftimeTitle">HALFTIME</h2><div id="mhHalftimeScore" class="mh-halftime-score"></div><p id="mhHalftimeCopy">The teams head to the locker room.</p><div class="mh-halftime-actions"><button data-halftime="highlights">Game Highlights</button><button data-halftime="locker">Locker Room Talk</button><button class="primary" data-halftime="resume">Back to the Game</button></div></div></div>
+<script id="gridiron-ultimate-menu-actions">
+(()=>{
+ const byId=id=>document.getElementById(id);
+ const setup=byId('setupPanel');
+ // Highlights and the setup window are usable while the engine scripts arrive.
+ const card=setup.querySelector('.g3-setup-card'),loading=byId('setupLoading');
+ const chip=document.querySelector('#menu .g3-season-chip'),readyText=chip.lastChild.textContent;
+ chip.lastChild.textContent=' LOADING';
+ card.style.display='none';
+ document.addEventListener('DOMContentLoaded',()=>{
+  const ready=!!window.THREE&&byId('th').options.length>0&&typeof window.mhOpen==='function';
+  if(ready){
+   card.style.removeProperty('display');loading.hidden=true;
+   chip.lastChild.textContent=readyText;refreshMatch();
+  }else{
+   chip.lastChild.textContent=' OFFLINE';
+   loading.textContent='The 3D game couldn’t load. Check your connection and refresh to try again.';
+  }
+ },{once:true});
+ const openSetup=()=>{if(setup)setup.hidden=false;};
+ const closeSetup=()=>{if(setup)setup.hidden=true;};
+ const openHub=tab=>{
+  closeSetup();
+  if(typeof window.mhOpen==='function')window.mhOpen();
+  else {const b=byId('openModeHub');if(b)b.click();}
+  if(tab&&typeof window.mhSetTab==='function')window.mhSetTab(tab);
+ };
+ document.addEventListener('click',e=>{
+  const close=e.target.closest('[data-g3-close-setup]');if(close){closeSetup();return;}
+  const action=e.target.closest('[data-g3-action]');
+  if(action){const v=action.dataset.g3Action;
+   if(v==='play'||v==='settings'){openSetup();return;}
+   if(v==='ratings'){const b=byId('ratingsBtn');if(b)b.click();return;}
+   if(v==='highlights'){byId('highlightSection')?.scrollIntoView({behavior:'smooth',block:'start'});return;}
+   if(v==='home'){closeSetup();if(byId('modeHub')&&!byId('modeHub').hidden&&typeof window.mhClose==='function')window.mhClose();return;}
+  }
+  const hub=e.target.closest('[data-g3-hub]');if(hub){openHub(hub.dataset.g3Hub);return;}
+ });
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&setup&&!setup.hidden)closeSetup();});
+ const refreshMatch=()=>{
+  const h=byId('th'),a=byId('ta');
+  if(!h||!a)return;
+  const hn=(h.selectedOptions[0]?.textContent||'CLEVELAND').trim().toUpperCase();
+  const an=(a.selectedOptions[0]?.textContent||'PITTSBURGH').trim().toUpperCase();
+  const abbreviate=x=>x.length>15?x.split(/\s+/).slice(-1)[0]:x;
+  const hnEl=byId('g3HomeName'),anEl=byId('g3AwayName');
+  if(hnEl)hnEl.textContent=abbreviate(hn);if(anEl)anEl.textContent=abbreviate(an);
+  const hb=document.querySelector('.g3-team-badge.home'),ab=document.querySelector('.g3-team-badge.away');
+  if(hb)hb.textContent=hn.split(/\s+/).map(x=>x[0]).join('').slice(0,3);
+  if(ab)ab.textContent=an.split(/\s+/).map(x=>x[0]).join('').slice(0,3);
+ };
+ byId('openModeHub')?.addEventListener('click',closeSetup);
+ const h=byId('th'),a=byId('ta');h?.addEventListener('change',refreshMatch);a?.addEventListener('change',refreshMatch);
+ window.addEventListener('load',()=>setTimeout(refreshMatch,250));setTimeout(refreshMatch,900);
+})();
+</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
@@ -3506,47 +3563,7 @@ GRIDIRON_CAMERA_MODE=MH.cameraMode||'sideline';
 if(MH.boothStyle&&$('commentaryStyle'))$('commentaryStyle').value=MH.boothStyle;
 
 </script>
-<script id="gridiron-ultimate-menu-actions">
-(()=>{
- const byId=id=>document.getElementById(id);
- const setup=byId('setupPanel');
- const openSetup=()=>{if(setup)setup.hidden=false;};
- const closeSetup=()=>{if(setup)setup.hidden=true;};
- const openHub=tab=>{
-  closeSetup();
-  if(typeof window.mhOpen==='function')window.mhOpen();
-  else {const b=byId('openModeHub');if(b)b.click();}
-  if(tab&&typeof window.mhSetTab==='function')window.mhSetTab(tab);
- };
- document.addEventListener('click',e=>{
-  const close=e.target.closest('[data-g3-close-setup]');if(close){closeSetup();return;}
-  const action=e.target.closest('[data-g3-action]');
-  if(action){const v=action.dataset.g3Action;
-   if(v==='play'||v==='settings'){openSetup();return;}
-   if(v==='ratings'){const b=byId('ratingsBtn');if(b)b.click();return;}
-   if(v==='highlights'){byId('highlightSection')?.scrollIntoView({behavior:'smooth',block:'start'});return;}
-   if(v==='home'){closeSetup();if(byId('modeHub')&&!byId('modeHub').hidden&&typeof window.mhClose==='function')window.mhClose();return;}
-  }
-  const hub=e.target.closest('[data-g3-hub]');if(hub){openHub(hub.dataset.g3Hub);return;}
- });
- document.addEventListener('keydown',e=>{if(e.key==='Escape'&&setup&&!setup.hidden)closeSetup();});
- const refreshMatch=()=>{
-  const h=byId('th'),a=byId('ta');
-  if(!h||!a)return;
-  const hn=(h.selectedOptions[0]?.textContent||'CLEVELAND').trim().toUpperCase();
-  const an=(a.selectedOptions[0]?.textContent||'PITTSBURGH').trim().toUpperCase();
-  const abbreviate=x=>x.length>15?x.split(/\s+/).slice(-1)[0]:x;
-  const hnEl=byId('g3HomeName'),anEl=byId('g3AwayName');
-  if(hnEl)hnEl.textContent=abbreviate(hn);if(anEl)anEl.textContent=abbreviate(an);
-  const hb=document.querySelector('.g3-team-badge.home'),ab=document.querySelector('.g3-team-badge.away');
-  if(hb)hb.textContent=hn.split(/\s+/).map(x=>x[0]).join('').slice(0,3);
-  if(ab)ab.textContent=an.split(/\s+/).map(x=>x[0]).join('').slice(0,3);
- };
- byId('openModeHub')?.addEventListener('click',closeSetup);
- const h=byId('th'),a=byId('ta');h?.addEventListener('change',refreshMatch);a?.addEventListener('change',refreshMatch);
- window.addEventListener('load',()=>setTimeout(refreshMatch,250));setTimeout(refreshMatch,900);
-})();
-</script>
+
 
 
 </body></html>
