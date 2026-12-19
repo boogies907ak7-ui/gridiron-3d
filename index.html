@@ -2551,7 +2551,7 @@ async function joinGridironRoom(code,side,status){
  const listeners={},queue=[];let connection=null;
  const room={on(event,fn){(listeners[event]||(listeners[event]=[])).push(fn);return room},emit(event,data){const packet={event,data};if(connection&&connection.open)connection.send(packet);else queue.push(packet);return room},close(){try{connection&&connection.close()}catch(_){}try{peer.destroy()}catch(_){}}};
  const deliver=packet=>{if(!packet||!packet.event)return;(listeners[packet.event]||[]).forEach(fn=>fn({isMe:false,data:packet.data}))};
- const attach=conn=>{if(connection&&connection!==conn){try{conn.close()}catch(_){}return}connection=conn;conn.on('data',deliver);conn.on('open',()=>{status.textContent='Connected to room “'+code+'”. Waiting for the other player…';while(queue.length)conn.send(queue.shift())});conn.on('close',()=>{status.textContent='Connection closed. Refresh both players to reconnect.'});conn.on('error',err=>{status.textContent='Connection error: '+(err?.message||'unknown error')})};
+ const attach=conn=>{if(connection&&connection!==conn){try{conn.close()}catch(_){}return}connection=conn;conn.on('data',deliver);const flush=()=>{status.textContent='Connected to room “'+code+'”. Waiting for the other player…';while(queue.length&&conn.open)conn.send(queue.shift())};conn.on('open',flush);if(conn.open)flush();conn.on('close',()=>{status.textContent='Connection closed. Refresh both players to reconnect.'});conn.on('error',err=>{status.textContent='Connection error: '+(err?.message||'unknown error')})};
  await new Promise((resolve,reject)=>{const timeout=setTimeout(()=>reject(new Error('Could not reach the multiplayer service. Check your connection and try again.')),15000);peer.on('open',()=>{clearTimeout(timeout);resolve()});peer.on('error',err=>{clearTimeout(timeout);reject(new Error(err?.type==='unavailable-id'?'That room code is already in use. Try another code or have the Home player create a new room.':(err?.message||'Multiplayer service connection failed.')))});});
  if(side===0){peer.on('connection',conn=>attach(conn));status.textContent='Room “'+code+'” created. Waiting for Away player…'}
  else{status.textContent='Connecting to room “'+code+'”…';let attempts=0;await new Promise((resolve,reject)=>{const tryConnect=()=>{if(connection)return resolve();if(attempts++>=20)return reject(new Error('Could not find the Home player. Make sure they created the room first and both players use the same code.'));const conn=peer.connect(hostId,{reliable:true});let settled=false;conn.on('open',()=>{if(settled)return;settled=true;attach(conn);resolve()});conn.on('error',()=>{if(settled)return;settled=true;setTimeout(tryConnect,1000)});conn.on('close',()=>{if(!settled){settled=true;setTimeout(tryConnect,1000)}})};tryConnect()})}
@@ -2561,13 +2561,13 @@ const nm=s=>TM[G.t[s]][0];
 async function ask(slot,kind){const ty=slotT[slot];
  if(ty=='cpu'){if(kind!='O')return cpuD();const q=cpuO();return q==2||q==3?q+10*Math.floor(Math.random()*5):q}
  const k=G.n+':'+slot;
- if(ty=='remote'){$('panel').textContent='Waiting for your friend’s call…';return box[k]!==undefined?box[k]:new Promise(r=>waits[k]=r)}
+ if(ty=='remote'){$('panel').textContent='Waiting for your friend’s call…';return box[k]!==undefined?box[k]:new Promise(r=>{const retry=setInterval(()=>online?.emit('pickRequest',{k}),500);waits[k]=v=>{clearInterval(retry);r(v)};online.emit('pickRequest',{k})})}
  const customPlayList=(typeof MH!=='undefined'&&Array.isArray(MH.customPlays))?MH.customPlays:[];
  const callLabels=kind==='O'?[...OL,...customPlayList.map(p=>'★ '+p.name+' ('+(OL[p.call]||'Play')+')')]:DL;
  let v=await choose(kind=='O'?nm(slot)+' offense: call a play':nm(slot)+' defense: call a coverage',callLabels);
  if(kind==='O'&&v>=OL.length){const picked=customPlayList[v-OL.length];v=picked?Number(picked.call):0;}
  if(kind=='O'&&(v==2||v==3)&&!LIVE)v+=10*await choose('Throw it to…',TG.map(t=>t.n));
- if(online)online.emit('pick',{k,v});return v}
+ if(online){box[k]=v;online.emit('pick',{k,v});}return v}
 const inp={sp:0,jx:0,jy:0},kd={};let js=null;
 addEventListener('keydown',e=>{kd[e.code]=1;const B=G&&G.lv,tag=document.activeElement?.tagName;if(B&&!e.repeat&&!['INPUT','SELECT','TEXTAREA'].includes(tag)){if(e.key>='1'&&e.key<='5'){e.preventDefault();B.throwTo(Number(e.key)-1)}if(e.code==='Space'){e.preventDefault();B.act=1}if(e.code==='KeyE'){e.preventDefault();B.dive=1}if(!B.onlineLive&&['KeyQ','KeyF'].includes(e.code)){e.preventDefault();B.skillMove=e.code==='KeyQ'?'spin':'stiffArm';B.act=1}}});
 addEventListener('keyup',e=>kd[e.code]=0);
@@ -2615,7 +2615,7 @@ const hyp=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const netFrames=new Map(),netResults=new Map();
 function netSnapshot(){return {p:PL.map(p=>[p.position.x,p.position.y,p.position.z,p.rotation.y]),b:ball.position.toArray()};}
 function netApplyFrame(f){if(!f||!Array.isArray(f.p)||f.p.length!==PL.length)return;f.p.forEach((v,i)=>{PL[i].position.set(v[0],v[1],v[2]);PL[i].rotation.y=v[3]});ball.position.fromArray(f.b);fx=ball.position.x;cz=ball.position.z;}
-function netWatchPlay(){const n=G.n;return new Promise(resolve=>{let last=0;G.lv={ctl:-1,th:null,throwTo:()=>false};function tick(now){const f=netFrames.get(n);if(f&&f!==last){netApplyFrame(f);last=f;}const result=netResults.get(n);if(result){netApplyFrame(result.frame);netResults.delete(n);netFrames.delete(n);G.lv=null;resolve(result.r);return;}requestAnimationFrame(tick);}requestAnimationFrame(tick);});}
+function netWatchPlay(){const n=G.n;$('panel').textContent='Watching your friend’s play live…';return new Promise(resolve=>{let last=0;G.lv={ctl:-1,th:null,throwTo:()=>false};function tick(now){const f=netFrames.get(n);if(f&&f!==last){netApplyFrame(f);last=f;}const result=netResults.get(n);if(result){netApplyFrame(result.frame);netResults.delete(n);netFrames.delete(n);G.lv=null;resolve(result.r);return;}requestAnimationFrame(tick);}requestAnimationFrame(tick);});}
 function livePlay(po,pd){if(online&&ONLINE_SIDE!==G.poss)return netWatchPlay();return new Promise(res=>{
  const d=dir(),los=wx(G.pos),rt=TM[G.t[G.poss]][3]-TM[G.t[1-G.poss]][4],hOff=slotT[G.poss]=='human',run=po<2,ai=aiProfile(),blockSeconds=5.0,P=i=>PL[i].position,pp=PL.map(p=>p.position.clone()),
   B=G.lv={car:9,th:null,ph:'live',act:0,cool:{},vel:[],t:0,pass:0,cx:0,k:0,scramble:false,staminaNow:null,qbStart:P(9).clone(),intReturning:false,intPlayer:-1,intStart:null,intStartProgress:0,intReturnY:0,intElapsed:0,blockerMap:{},defenderBlock:{},blockPairs:{},blockUntil:{},userRusher:-1,onlineLive:ONLINE_SIDE!==null&&!!online,netSeq:0,lastNetSend:0,pendingNetAct:false,pendingNetDive:false,pendingThrow:null,remoteSeqSeen:-1,diveState:null,diveCooldown:0,dive:0,rand:mb((G.seed+G.n*977+0x51f15e)|0),frameErrors:0};
@@ -3052,6 +3052,7 @@ $('go').onclick=async()=>{wakeGameAudio();const md=$('md').value,h=+$('th').valu
   ONLINE_SIDE=me;netFrames.clear();netResults.clear();REMOTE_LIVE_INPUT=null;REMOTE_LIVE_ACTIONS=[];
   online=await joinGridironRoom(code,me,st);
   slotT=me?['remote','human']:['human','remote'];let started=false,tries=0,iv;
+  online.on('pickRequest',m=>{const k=m.data?.k;if(typeof k==='string'&&box[k]!==undefined)online.emit('pick',{k,v:box[k]});});
   online.on('pick',m=>{if(m.isMe||!m.data)return;box[m.data.k]=m.data.v;if(waits[m.data.k]){waits[m.data.k](m.data.v);delete waits[m.data.k]}});
   online.on('playFrame',m=>{const p=m.data;if(p&&Number.isInteger(p.n)&&p.frame)netFrames.set(p.n,p.frame);});
   online.on('playResult',m=>{const p=m.data;if(p&&Number.isInteger(p.n)&&p.r&&p.frame)netResults.set(p.n,p);});
@@ -3068,7 +3069,7 @@ $('go').onclick=async()=>{wakeGameAudio();const md=$('md').value,h=+$('th').valu
    if(!G||!G.lineups)return;
    showTouchdownCelebration({scorer:td.scorer,k:'run'},td.scoringSide,td.eventId,td);
   });
-  online.on('hello',m=>{if(m.isMe||started||!m.data||m.data.s==me||!(m.data.t>=0&&m.data.t<TM.length))return;started=true;clearInterval(iv);if(me===1&&m.data.s===0&&['easy','normal','hard'].includes(m.data.diff))$('difficulty').value=m.data.diff;const t=[0,0];t[me]=mine;t[1-me]=m.data.t;let sd=0;for(const c of code)sd=(sd*31+c.charCodeAt(0))|0;st.textContent='Opponent connected. Loading teams…';begin(t,sd)});
+  online.on('hello',m=>{if(m.isMe||started||!m.data||m.data.s==me||!(m.data.t>=0&&m.data.t<TM.length))return;started=true;clearInterval(iv);online.emit('hello',{s:me,t:mine,diff:$('difficulty').value});if(me===1&&m.data.s===0&&['easy','normal','hard'].includes(m.data.diff))$('difficulty').value=m.data.diff;const t=[0,0];t[me]=mine;t[1-me]=m.data.t;let sd=0;for(const c of code)sd=(sd*31+c.charCodeAt(0))|0;st.textContent='Opponent connected. Loading teams…';begin(t,sd)});
   iv=setInterval(()=>{if(started){clearInterval(iv);return}online.emit('hello',{s:me,t:mine,diff:$('difficulty').value});if(++tries>80){clearInterval(iv);st.textContent='Room timed out. Refresh and try again.'}},1000);
   online.emit('hello',{s:me,t:mine,diff:$('difficulty').value});
  }catch(err){$('st').textContent=err?.message||'Could not start online play.';if(online){online.close();online=null}}
