@@ -482,7 +482,7 @@ body[data-stadium="night"] canvas{filter:saturate(1.18) brightness(.78) contrast
   <div class="film-group">Jayden Daniels</div>
   <button type="button" data-film="0"><span>01</span>Hail Mary vs Chicago</button>
   <button type="button" data-film="1"><span>02</span>Overtime vs Atlanta</button>
-  <button type="button" data-film="2" hidden><span>03</span>Full 2024 season</button>
+  <button type="button" data-film="4"><span>03</span>Chicago replay segment</button><button type="button" data-film="5"><span>04</span>Atlanta replay segment</button><button type="button" data-film="2" hidden><span>03</span>Full 2024 season</button>
   <div class="film-group">On this device</div>
   <button type="button" id="filmPick"><span>＋</span>Play a video file</button>
   <input type="file" id="filmFile" hidden accept="video/*,.mp4,.webm,.mov">
@@ -504,6 +504,7 @@ body[data-stadium="night"] canvas{filter:saturate(1.18) brightness(.78) contrast
   {url:asset('media/daniels-hail-mary.mp4'),poster:asset('media/daniels.webp'),label:'Hail Mary vs Chicago  ·  Week 8',seconds:26},
   {url:asset('media/daniels-overtime.mp4'),poster:asset('media/overtime.webp'),label:'Overtime winner vs Atlanta  ·  Week 17',seconds:18}
  ];
+ films[4]={...films[0],label:'Chicago · alternate replay segment',start:12,end:26};films[5]={...films[1],label:'Atlanta · alternate replay segment',start:8,end:18};
  let current=0,serial=0,local='',waiting=0,autoResume=false,replay=false;
  const clock=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
  const label=(button,title)=>{button.title=title;button.setAttribute('aria-label',title);};
@@ -636,7 +637,7 @@ body[data-stadium="night"] canvas{filter:saturate(1.18) brightness(.78) contrast
   id('g3IntroPlayerName').innerHTML=i===3?'My <i>replay</i>':'Jayden <i>Daniels</i>';
   id('filmCaption').textContent=item.label;
   tray.querySelectorAll('[data-film]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.film===i)));
-  video.load();progress();controls();buffering();resume();
+  video.load();if(item.start)video.addEventListener('loadedmetadata',()=>{if(current===i)video.currentTime=item.start;},{once:true});progress();controls();buffering();resume();
  }
  function open(i,fromMenu=false){
   replay=fromMenu;
@@ -652,7 +653,7 @@ body[data-stadium="night"] canvas{filter:saturate(1.18) brightness(.78) contrast
   if(local){URL.revokeObjectURL(local);local='';delete films[3];}
   root.close();document.body.classList.add('g3-intro-complete');
  }
- function next(){load(current===0?1:0);}
+ function next(){const order=[0,1,4,5];if(films[2])order.push(2);load(order[(order.indexOf(current)+1)%order.length]);}
  function toggle(){
   if(!tray.hidden){panel(false);return;}
   if(video.paused)resume();else video.pause();
@@ -689,7 +690,7 @@ body[data-stadium="night"] canvas{filter:saturate(1.18) brightness(.78) contrast
  video.addEventListener('error',fail);
  video.addEventListener('ended',()=>{
   if(!root.open)return;
-  if(replay||current>1||video.controls){video.currentTime=0;controls();return;}
+  if(replay||current===2||current===3||video.controls){video.currentTime=0;controls();return;}
   next();
  });
  document.addEventListener('visibilitychange',()=>{
@@ -1919,11 +1920,11 @@ const GL=new THREE.CylinderGeometry(.17,.14,.92,8),GT=new THREE.BoxGeometry(.95,
 const NUM=[70,73,66,75,77,88,81,11,19,12,22,91,93,95,98,54,52,56,24,21,29,31],PL=[];
 for(let i=0;i<22;i++){const g=new THREE.Group(),rig=new THREE.Group(),jm=mat(0xffffff),pm=mat(0xffffff),hm=mat(0xffffff),M=(ge,m,x,y,z,p)=>{const o=new THREE.Mesh(ge,m);o.position.set(x,y,z);(p||rig).add(o);return o},cv=document.createElement('canvas');cv.width=cv.height=64;g.add(rig);
  const tx=new THREE.CanvasTexture(cv),nmat=new THREE.MeshBasicMaterial({map:tx,transparent:true}),
- legs=[-.2,.2].map(x=>{const p=new THREE.Group();p.position.set(x,.92,0);rig.add(p);M(GL,pm,0,-.46,0,p);return p}),
+ knees=[],legs=[-.2,.2].map(x=>{const p=new THREE.Group();p.position.set(x,.92,0);rig.add(p);M(new THREE.CylinderGeometry(.17,.15,.46,10),pm,0,-.23,0,p);const k=new THREE.Group();k.position.y=-.46;p.add(k);knees.push(k);M(new THREE.CylinderGeometry(.14,.11,.40,10),pm,0,-.20,0,k);M(new THREE.BoxGeometry(.24,.13,.37),MK,0,-.40,.08,k);return p}),
  arms=[-.68,.68].map(x=>{const p=new THREE.Group();p.position.set(x,1.7,0);rig.add(p);M(GA,jm,0,-.38,0,p);M(GH,SK[i%3],0,-.82,0,p);return p});
  M(GT,jm,0,1.32,0);M(GP,jm,0,1.7,0);M(GHd,hm,0,2.05,0);M(GF,SK[i%3],0,1.99,.22);M(GM,MK,0,1.95,.37);M(GM,MK,0,2.07,.37);M(GS,SH,0,.03,0);M(GN,nmat,0,1.35,.26);M(GN,nmat,0,1.35,-.26).rotation.y=Math.PI;
- g.userData={jm,pm,hm,cv,tx,legs,arms,rig,n:NUM[i],last:new THREE.Vector3(),ph:0,sw:0,catchPose:0,jump:0,modelMotion:null,modelArms:[],modelLegs:[],modelKnees:[]};g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});S.add(g);PL.push(g)}
-const ENABLE_IMPORTED_PLAYER_MODEL=true; // Restore the original built-in 3D player look.
+ g.userData={jm,pm,hm,cv,tx,legs,knees,arms,rig,n:NUM[i],last:new THREE.Vector3(),ph:0,sw:0,catchPose:0,jump:0,modelMotion:null,modelArms:[],modelLegs:[],modelKnees:[]};g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});S.add(g);PL.push(g)}
+const ENABLE_IMPORTED_PLAYER_MODEL=false; // Restore the original built-in 3D player look.
 const PLAYER_MODEL_READY=(async()=>{
  try{
   if(!ENABLE_IMPORTED_PLAYER_MODEL)return false;
@@ -2017,7 +2018,7 @@ function limbs(){
    let da=Math.atan2(_v.x,_v.z)-p.rotation.y;
    da=Math.atan2(Math.sin(da),Math.cos(da));
    p.rotation.y+=da*.28;
-   u.ph+=travel*1.95;
+   u.ph+=travel*2.7;
    u.sw=Math.min(1,u.sw+travel*8.5);
   }else{
    u.sw*=.84;
@@ -2037,7 +2038,7 @@ function limbs(){
   let arm0X=Math.sin(u.ph+Math.PI)*.68*blend-cp*.9;
   let arm1X=-Math.sin(u.ph+Math.PI)*.68*blend-cp*.9;
   let arm0Z=-cp*.85,arm1Z=cp*.85;
-  let lean=0,twist=0,actionBounce=0,actionDrop=0,rootPitch=0;
+  let lean=-.12*blend,twist=stride*.07*blend,actionBounce=0,actionDrop=0,rootPitch=0;
   const active=now<(u.actionUntil||0),name=active?u.actionName:'',duration=u.actionDuration||1;
   const phase=active?Math.max(0,Math.min(1,(now-u.actionStart)/duration)):0;
   const pulse=active?Math.sin(Math.PI*phase):0;
@@ -2089,7 +2090,7 @@ function limbs(){
    leftKnee=Math.max(leftKnee,.35);rightKnee=Math.max(rightKnee,.35);
   }else if(name==='tackleVictim'){
    arm0X=-1.25;arm1X=-1.25;arm0Z=-1.3;arm1Z=1.3;
-   lean=.58*pulse;twist=.24*side*pulse;actionDrop=.22*pulse;
+   lean=.58*pulse;twist=.24*side*pulse;rootPitch=1.25*Math.sin(phase*Math.PI/2);actionDrop=.38*pulse;
    leftSwing=stride*.35;rightSwing=-stride*.35;leftKnee=Math.max(leftKnee,.7*pulse);rightKnee=Math.max(rightKnee,.7*pulse);
   }else if(name==='juke'){
    lean=.23*side*pulse;twist=.32*side*pulse;arm0X=-.75;arm1X=-.75;arm0Z=-.85*side;arm1Z=.85*side;
@@ -2142,6 +2143,7 @@ function limbs(){
   if(u.rig){u.rig.rotation.x=lean;u.rig.rotation.y=twist}
   u.legs[0].rotation.x=celebrating?Math.sin(celebrateTime*8)*.17:leftSwing;
   u.legs[1].rotation.x=celebrating?-Math.sin(celebrateTime*8)*.17:rightSwing;
+  if(u.knees){u.knees[0].rotation.x=celebrating?.2:leftKnee;u.knees[1].rotation.x=celebrating?.2:rightKnee;}
   u.arms[0].rotation.x=celebrating?cheerWave:arm0X;
   u.arms[1].rotation.x=celebrating?-cheerWave:arm1X;
   u.arms[0].rotation.z=celebrating?-2.12+cheerWave:arm0Z;
@@ -2205,7 +2207,7 @@ function dress(){
  });
  ez[0].material.color.set(TM[G.t[0]][1]);ez[1].material.color.set(TM[G.t[1]][1]);
 }
-function form(){const d=dir(),x=wx(G.pos);OF.forEach((p,i)=>PL[i].position.set(x-d*p[0],0,p[1]));DF.forEach((p,i)=>PL[11+i].position.set(x+d*p[0],0,p[1]));PL.forEach((p,i)=>{p.rotation.x=0;p.rotation.z=0;p.rotation.y=(i<11?d:-d)*Math.PI/2;p.userData.diveLift=0;if(p.userData.actionName==='dive'||p.userData.actionName==='diveLand')p.userData.actionUntil=0;p.userData.last.copy(p.position);p.userData.sw=0;p.userData.liveVx=0;p.userData.liveVz=0});ball.position.set(x,.45,0);losM.position.x=x;fdM.position.x=wx(Math.min(100,G.pos+G.ytg));fx=x}
+function form(){const d=dir(),x=wx(G.pos);OF.forEach((p,i)=>PL[i].position.set(x-d*p[0],0,p[1]));DF.forEach((p,i)=>PL[11+i].position.set(x+d*p[0],0,p[1]));PL.forEach((p,i)=>{p.rotation.x=0;p.rotation.z=0;p.rotation.y=(i<11?d:-d)*Math.PI/2;p.userData.diveLift=0;if(p.userData.actionName==='dive'||p.userData.actionName==='diveLand')p.userData.actionUntil=0;p.userData.last.copy(p.position);p.userData.actionUntil=0;p.userData.sw=0;p.userData.liveVx=0;p.userData.liveVz=0});ball.position.set(x,.45,0);losM.position.x=x;fdM.position.x=wx(Math.min(100,G.pos+G.ytg));fx=x}
 const tween=(ms,f)=>new Promise(res=>{const t0=performance.now();(function s(n){const t=Math.min(1,Math.max(0,(n-t0)/ms));f(t);fx=ball.position.x;t<1?requestAnimationFrame(s):res()})(t0)});
 const sleep=ms=>new Promise(r=>setTimeout(r,ms)),V=(a,b,c)=>new THREE.Vector3(a,b,c);
 async function anim(r){
