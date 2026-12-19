@@ -2760,7 +2760,7 @@ function livePlay(po,pd){if(online&&ONLINE_SIDE!==G.poss)return netWatchPlay();r
   const moveControlled=(index,vx,vz,sprint)=>{
    if(index<0||index>=22)return;if(B.diveState&&B.diveState.player===index)return;
    const mag=Math.hypot(vx,vz);if(mag>1){vx/=mag;vz/=mag}
-   const p=P(index),baseSpeed=index<11?8.4:8.2;ratedVectorMove(index,vx,vz,baseSpeed,dt,sprint);
+   const p=P(index),baseSpeed=8.4;ratedVectorMove(index,vx,vz,baseSpeed,dt,sprint);
    if(index>=11&&blockWindowFor(index))footballPose(index,'rush',.35,index%2?1:-1);
    if(index>=11&&blockWindowFor(index)){const blocker=B.defenderBlock[index];if(blocker!==undefined){footballPose(blocker,'block',.62,blocker%2?1:-1);const bp=P(blocker),along=(p.x-bp.x)*d;if(along<.96&&Math.abs(p.z-bp.z)<1.75)p.x=bp.x+d*.96;if(Math.abs(p.z-bp.z)<.82){const side=Math.sign(p.z-bp.z)||(index%2?1:-1);p.z=bp.z+side*.82}}}
   };
