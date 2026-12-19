@@ -354,102 +354,385 @@ body[data-stadium="night"] canvas{filter:saturate(1.18) brightness(.78) contrast
 
 
 <style id="g3-cinematic-intro-styles">
-#g3Intro{position:fixed;inset:0;z-index:999999;display:grid;place-items:stretch;overflow:hidden;background:#05080d;color:#f7f9fc;font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;isolation:isolate;}
-#g3Intro.g3-intro-leaving{animation:g3IntroOut .72s cubic-bezier(.2,.75,.2,1) forwards;pointer-events:none}
-#g3Intro[hidden]{display:none!important}
-#g3Intro .g3-intro-video{position:absolute;inset:-5%;width:110%;height:110%;overflow:hidden;background:radial-gradient(ellipse at 50% 40%,#243a4b 0%,#101923 50%,#05080d 100%);z-index:-3}
-#g3Intro .g3-intro-video iframe{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none;filter:brightness(.68) contrast(1.12) saturate(.88);transform:scale(1.08)}
-#g3Intro .g3-intro-watch{display:inline-flex;align-items:center;gap:8px;margin:-17px 0 24px 0;color:#d9f47a;text-decoration:none;font-size:9px;font-weight:1000;letter-spacing:.13em;border-bottom:1px solid rgba(201,240,82,.55);padding:0 0 5px;text-shadow:0 2px 12px #000}
-#g3Intro .g3-intro-watch:hover{color:#fff;border-color:#fff}
-#g3Intro .g3-intro-video iframe{background:#05080d}
-#g3Intro .g3-intro-video:after{content:"NFL HIGHLIGHTS\\A OPEN ON YOUTUBE";white-space:pre;position:absolute;inset:0;display:grid;place-content:center;text-align:center;color:#d9f47a;font-size:clamp(18px,2.8vw,36px);font-weight:1000;line-height:1.6;letter-spacing:.16em;text-shadow:0 4px 22px #000;pointer-events:none}
-#g3Intro .g3-intro-vignette{position:absolute;inset:0;z-index:-2;background:linear-gradient(90deg,rgba(3,7,12,.94) 0%,rgba(4,9,16,.72) 34%,rgba(3,7,12,.16) 73%,rgba(3,7,12,.52) 100%),linear-gradient(0deg,rgba(2,5,9,.94) 0%,transparent 38%,rgba(2,5,9,.36) 100%),radial-gradient(ellipse at 60% 43%,transparent 15%,rgba(0,0,0,.35) 100%)}
-#g3Intro .g3-intro-grain{position:absolute;inset:0;z-index:-1;opacity:.14;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.32'/%3E%3C/svg%3E")}
-#g3Intro .g3-intro-top{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:clamp(17px,3vw,34px) clamp(20px,5vw,72px);z-index:2;border-bottom:1px solid rgba(255,255,255,.1)}
-#g3Intro .g3-intro-brand{display:flex;align-items:center;gap:13px;letter-spacing:.16em;font-size:12px;font-weight:900}
-#g3Intro .g3-intro-mark{width:38px;height:38px;display:grid;place-items:center;background:#c9f052;color:#0a1118;font-weight:1000;font-size:22px;transform:skew(-8deg);box-shadow:0 0 32px rgba(201,240,82,.23)}
-#g3Intro .g3-intro-brand small{display:block;color:#aab8c8;font-size:9px;letter-spacing:.24em;margin-top:4px;font-weight:700}
-#g3Intro .g3-intro-season{display:flex;align-items:center;gap:10px;color:#d9e2ed;font-size:10px;font-weight:800;letter-spacing:.18em;text-transform:uppercase}
-#g3Intro .g3-intro-live{width:7px;height:7px;border-radius:50%;background:#c9f052;box-shadow:0 0 12px #c9f052;animation:g3IntroPulse 1.5s infinite}
-#g3Intro .g3-intro-skip{border:1px solid rgba(255,255,255,.3);background:rgba(4,10,16,.25);color:#f7f9fc;padding:10px 15px;border-radius:3px;font-size:10px;letter-spacing:.16em;font-weight:900;cursor:pointer;transition:.2s}
-#g3Intro .g3-intro-skip:hover{background:#c9f052;color:#0a1118;border-color:#c9f052}
-#g3Intro .g3-intro-content{position:relative;z-index:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;padding:clamp(112px,16vh,180px) clamp(20px,7vw,110px) clamp(32px,6vh,70px);min-height:100%;box-sizing:border-box}
-#g3Intro .g3-intro-eyebrow{display:flex;align-items:center;gap:10px;color:#c9f052;font-size:10px;letter-spacing:.28em;font-weight:1000;text-transform:uppercase;margin-bottom:19px}
-#g3Intro .g3-intro-eyebrow:before{content:"";display:block;width:29px;height:2px;background:#c9f052;box-shadow:0 0 14px #c9f052}
-#g3Intro .g3-intro-title{font-size:clamp(48px,8.7vw,124px);line-height:.83;letter-spacing:-.065em;font-weight:1000;max-width:900px;margin:0;text-transform:uppercase;text-shadow:0 10px 45px rgba(0,0,0,.42)}
-#g3Intro .g3-intro-title span{display:block;color:#c9f052;font-style:italic}
-#g3Intro .g3-intro-subtitle{max-width:480px;color:#d2dce7;font-size:clamp(13px,1.35vw,16px);line-height:1.65;margin:23px 0 27px;text-shadow:0 2px 10px rgba(0,0,0,.8)}
-#g3Intro .g3-intro-player{display:flex;align-items:center;gap:14px;margin-bottom:30px;padding:12px 16px 12px 12px;background:linear-gradient(100deg,rgba(8,15,24,.89),rgba(8,15,24,.34));border-left:3px solid #c9f052;backdrop-filter:blur(12px);min-width:min(370px,85vw);box-shadow:0 12px 38px rgba(0,0,0,.22)}
-#g3Intro .g3-intro-player-number{width:48px;height:48px;display:grid;place-items:center;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.15);font-size:24px;font-style:italic;font-weight:1000;color:#c9f052}
-#g3Intro .g3-intro-player-meta small{display:block;color:#c9f052;font-size:9px;letter-spacing:.2em;font-weight:900;margin-bottom:4px}
-#g3Intro .g3-intro-player-meta strong{display:block;color:#fff;font-size:18px;letter-spacing:.035em;font-weight:1000;text-transform:uppercase}
-#g3Intro .g3-intro-player-meta span{display:block;color:#adbdcc;font-size:10px;letter-spacing:.14em;font-weight:800;margin-top:3px;text-transform:uppercase}
-#g3Intro .g3-intro-actions{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
-#g3Intro .g3-intro-enter{display:inline-flex;align-items:center;justify-content:center;gap:26px;min-width:220px;padding:17px 22px;border:0;background:#c9f052;color:#0a1118;font-weight:1000;font-size:12px;letter-spacing:.17em;cursor:pointer;box-shadow:0 0 35px rgba(201,240,82,.17);transition:transform .2s,box-shadow .2s,background .2s}
-#g3Intro .g3-intro-enter:hover{transform:translateY(-3px);background:#dcff77;box-shadow:0 12px 42px rgba(201,240,82,.28)}
-#g3Intro .g3-intro-enter span{font-size:19px;line-height:10px}
-#g3Intro .g3-intro-hint{color:#d4dde7;font-size:10px;letter-spacing:.15em;font-weight:800;text-transform:uppercase}
-#g3Intro .g3-intro-right{position:absolute;right:clamp(20px,5vw,70px);bottom:clamp(32px,6vh,70px);z-index:2;width:min(270px,25vw);display:flex;flex-direction:column;gap:9px}
-#g3Intro .g3-intro-right-label{font-size:9px;color:#c9f052;font-weight:1000;letter-spacing:.23em;margin-bottom:3px}
-#g3Intro .g3-intro-clip{display:flex;align-items:center;gap:11px;width:100%;text-align:left;padding:12px 13px;border:1px solid rgba(255,255,255,.13);background:rgba(5,11,18,.68);color:white;cursor:pointer;backdrop-filter:blur(9px);transition:.2s}
-#g3Intro .g3-intro-clip:hover,#g3Intro .g3-intro-clip[aria-pressed="true"]{border-color:#c9f052;background:rgba(35,48,35,.78);transform:translateX(-4px)}
-#g3Intro .g3-intro-clip-num{font-size:11px;color:#c9f052;font-weight:1000}
-#g3Intro .g3-intro-clip-text b{display:block;font-size:11px;letter-spacing:.07em;text-transform:uppercase}
-#g3Intro .g3-intro-clip-text small{display:block;margin-top:3px;color:#aebdca;font-size:9px;letter-spacing:.12em;text-transform:uppercase}
-#g3Intro .g3-intro-bottomline{position:absolute;left:clamp(20px,5vw,72px);right:clamp(20px,5vw,72px);bottom:15px;z-index:1;display:flex;justify-content:space-between;color:rgba(222,232,241,.58);font-size:8px;letter-spacing:.19em;font-weight:800;text-transform:uppercase}
-@keyframes g3IntroPulse{50%{opacity:.35;box-shadow:0 0 3px #c9f052}}
-@keyframes g3IntroOut{to{opacity:0;visibility:hidden;transform:scale(1.025)}}
-@media(max-width:760px){#g3Intro .g3-intro-content{padding-bottom:165px}#g3Intro .g3-intro-right{left:20px;right:20px;bottom:66px;width:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}#g3Intro .g3-intro-right-label{grid-column:1/-1}#g3Intro .g3-intro-clip{padding:9px 7px;gap:6px}#g3Intro .g3-intro-clip-text b{font-size:9px}#g3Intro .g3-intro-clip-text small{font-size:8px}#g3Intro .g3-intro-bottomline{display:none}#g3Intro .g3-intro-title{font-size:clamp(48px,13vw,80px)}#g3Intro .g3-intro-season{display:none}}
-@media(max-width:430px){#g3Intro .g3-intro-content{padding-top:115px;padding-bottom:160px}#g3Intro .g3-intro-player{min-width:0;width:100%;box-sizing:border-box}#g3Intro .g3-intro-right{bottom:57px}#g3Intro .g3-intro-clip{min-height:48px}}
-@media(prefers-reduced-motion:reduce){#g3Intro *,#g3Intro *:before{animation:none!important;transition:none!important}}
+#g3Intro{
+ --electric:#d0fa53;--edge:clamp(22px,4.3vw,86px);--pad:clamp(18px,4.2vh,56px);
+ position:fixed;inset:0;margin:0;padding:0;border:0;width:100%;height:100%;max-width:none;max-height:none;
+ color:white;background:radial-gradient(ellipse at 43% 45%,#263950 0%,#09121e 65%,#03070b);overflow:hidden;
+ font-family:Inter,system-ui,sans-serif;color-scheme:dark
+}
+#g3Intro::backdrop{background:#04080b}
+#g3Intro [hidden],#g3Intro:not([open]){display:none!important}
+#g3Intro button,#g3Intro a{font:inherit;text-decoration:none;border:0;border-radius:5px;margin:0;color:inherit;padding:0;background:none;display:inline-flex;align-items:center;justify-content:center;gap:10px;cursor:pointer;transition:background .2s,color .2s}
+#g3Intro :is(button,a,input):focus-visible{outline:2px solid white;outline-offset:3px}
+#g3Intro button:hover,#g3Intro a:hover{transform:none;color:var(--electric)}
+#g3Intro svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+#g3IntroPlayer,.film-shade{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#g3IntroPlayer{cursor:pointer}
+#g3IntroPlayer:fullscreen{background:black;object-fit:contain}
+.film-shade{pointer-events:none;background:linear-gradient(to bottom,#020812b5,transparent 20%,transparent 56%,#03091166 72%,#030811ed),radial-gradient(ellipse at 0% 100%,#020711aa 0%,transparent 49%)}
+.film-top,.film-foot{position:absolute;left:var(--edge);right:var(--edge)}
+.film-top,.film-main,.film-controls,.film-logo{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.film-top{top:var(--pad)}
+.film-logo{font-size:clamp(17px,2.1vw,34px);font-style:italic;font-weight:1000;letter-spacing:-.045em;text-shadow:0 2px 12px #0009}
+.film-logo i{color:var(--electric)}
+.film-mark{background:var(--electric);color:#060d16;font-size:1.05em;line-height:1;padding:.26em .35em .3em .24em;font-style:normal;transform:skewX(-9deg);text-shadow:none;letter-spacing:-.1em;box-shadow:0 6px 32px #060d1633}
+.film-mark span{font-size:.66em;vertical-align:top;margin-left:.07em}
+#g3Intro #filmList{font-size:11px;font-weight:850;letter-spacing:.1em;text-transform:uppercase;padding:11px 16px;background:#070e19d4;border:1px solid #ffffff50}
+#g3Intro #filmList[aria-expanded=true]{color:var(--electric);border-color:currentColor}
+#filmList svg{width:17px;height:17px}
+.film-foot{bottom:clamp(13px,3vh,45px)}
+.film-main{align-items:flex-end}
+.film-copy{text-transform:uppercase;text-shadow:0 3px 14px #000b;min-width:0}
+#filmMeta{display:flex;gap:10px;align-items:center;font-size:clamp(10px,.83vw,15px);font-weight:850;letter-spacing:.16em;color:var(--electric)}
+#filmMeta:before{content:'';display:inline-block;transform:skew(-12deg);background:var(--electric);width:25px;height:4px}
+#g3Intro h1{font-size:clamp(32px,min(5.1vw,8vh),105px);font-weight:1000;font-style:italic;line-height:1.06;letter-spacing:-.054em;color:white;margin:7px 0;text-transform:uppercase}
+#g3Intro h1 i{color:var(--electric)}
+#filmCaption{font-size:clamp(11px,1vw,16px);letter-spacing:.085em;font-weight:800;line-height:1.4;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;max-width:55vw}
+#g3Intro .film-enter,#g3Intro #filmRetry{color:#070e15;background:var(--electric);font-size:clamp(12px,1vw,17px);font-weight:950;letter-spacing:.085em;text-transform:uppercase;padding:18px 25px;gap:34px;box-shadow:0 8px 34px #060d1659;white-space:nowrap}
+#g3Intro .film-enter:hover,#g3Intro #filmRetry:hover{background:#edffa5}
+#g3Intro .film-enter svg{stroke-width:2.7}
+.film-controls{margin-top:clamp(10px,2.5vh,35px);gap:clamp(4px,.7vw,16px);margin-inline:-8px}
+#g3Intro .film-controls button{width:38px;height:40px;flex:none}
+.film-controls time{font-size:12px;font-weight:750;font-variant-numeric:tabular-nums;text-align:center;min-width:39px}
+#filmPlay:not(.playing) .film-pause-icon,#filmPlay.playing .film-play-icon,#filmSound:not(.muted) .film-muted-icon,#filmSound.muted .film-loud-icon{display:none}
+#g3Intro #filmSeek{--pos:0%;appearance:none;border:0;padding:0;cursor:pointer;flex:1;min-width:30px;height:32px;box-sizing:border-box;border-radius:0;margin:0 5px;accent-color:var(--electric);background:linear-gradient(to right,var(--electric) var(--pos),#ffffff5e var(--pos)) center / 100% 3px no-repeat}
+#filmSeek::-webkit-slider-thumb{appearance:none;width:11px;height:11px;border-radius:50%;background:var(--electric)}
+#filmSeek::-moz-range-thumb{width:11px;height:11px;border-radius:50%;background:var(--electric);border:0}
+#filmTray{position:absolute;top:calc(var(--pad) + 52px);right:var(--edge);width:min(314px,100% - var(--edge) * 2);padding:9px 10px 12px;border:1px solid #ffffff35;background:#060e19f7;border-radius:9px;box-shadow:0 14px 42px #0009;max-height:calc(100% - var(--pad) - 65px);overflow:auto;box-sizing:border-box}
+#filmTray .film-group{padding:12px 10px 6px;font-size:10px;letter-spacing:.13em;text-transform:uppercase;font-weight:900;color:#b9cadb}
+#g3Intro #filmTray :is(button,a){width:100%;font-size:14px;font-weight:700;box-sizing:border-box;padding:11px;justify-content:flex-start}
+#filmTray button span{color:var(--electric);font-size:12px}
+#g3Intro #filmTray [aria-pressed=true],#g3Intro #filmTray :is(button,a):hover{color:var(--electric);background:#ccfa5517}
+.film-prompt{position:absolute;top:45%;left:50%;transform:translate(-50%,-50%);box-sizing:border-box;width:max-content;max-width:85%;background:#06101bec;padding:17px 22px;border-radius:8px;text-align:center;font-size:14px;font-weight:700;box-shadow:0 5px 32px #0005}
+#g3Intro #filmRetry{padding:12px 20px;margin-top:12px;display:flex;margin-inline:auto}
+#highlightSection .g3-video-card{display:block;padding:0;text-align:left;color:white;transition:transform .2s,border-color .2s}
+#highlightSection .g3-video-card:hover{transform:translateY(-2px);border-color:#c9f052}
+#highlightSection .g3-video-frame{display:block;position:relative;background:#08111b;aspect-ratio:16/9}
+#highlightSection .g3-video-frame img{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#highlightSection .g3-video-frame span{position:absolute;bottom:9px;left:10px;color:#d0fa53;background:#040c16e6;padding:5px 8px;font-size:11px;border-radius:3px}
+#highlightSection .g3-video-meta>span{font-size:9px}
+#highlightSection .g3-video-meta>b{font-size:13px}
+@media(min-aspect-ratio:3/2) and (max-aspect-ratio:2/1){#g3IntroPlayer:not(:fullscreen){object-fit:cover}}
+@media(max-aspect-ratio:1/1){
+ #g3IntroPlayer:not(:fullscreen){top:13%;height:50%;object-fit:contain}
+ .film-shade{background:linear-gradient(to bottom,#060b19a6,transparent 16%,transparent 57%,#050b16b5 76%,#050b16)}
+ .film-main{flex-direction:column;align-items:stretch;gap:clamp(12px,3vh,30px)}
+ #g3Intro .film-enter{width:100%;padding:15px}
+ #g3Intro h1{font-size:min(9.4vw,6.2vh)}
+ #filmCaption{max-width:86vw}
+ .film-foot{bottom:max(11px,env(safe-area-inset-bottom))}
+}
+@media(max-width:550px){
+ #g3Intro{--edge:17px}
+ #g3Intro #filmList{font-size:9px;gap:6px;padding:10px}
+ .film-logo{gap:9px}
+ .film-controls{gap:1px}
+ .film-controls time{font-size:10px;min-width:31px}
+ #g3Intro .film-controls button{width:34px}
+ #g3Intro .film-controls svg{width:17px}
+}
+@media(max-height:500px) and (orientation:landscape){
+ #g3Intro{--pad:12px;--edge:19px}
+ #g3Intro h1{font-size:24px;margin:2px 0}
+ #filmMeta{display:none}
+ .film-foot{bottom:4px}
+ .film-controls{margin-top:2px}
+ #g3Intro .film-enter{padding:10px 14px;gap:10px;font-size:10px}
+ #g3Intro #filmList{padding:8px 10px}
+}
+@media(max-aspect-ratio:1/1),(min-aspect-ratio:2/1){
+ #g3Intro:before{content:"";position:absolute;inset:-10%;background:var(--still) center/cover no-repeat;filter:blur(30px) brightness(.45);opacity:.74}
+}
+@media(min-aspect-ratio:1/1) and (min-height:501px){
+ #g3Intro #filmList{position:absolute;right:0;top:clamp(45px,7.2vh,95px)}
+ #g3Intro #filmTray{top:calc(var(--pad) + clamp(45px,7.2vh,95px) + 51px);max-height:calc(100% - var(--pad) - clamp(45px,7.2vh,95px) - 64px)}
+}
 </style>
-
-
-<style id="g3-single-file-highlight-styles">
-#g3Intro .g3-intro-video{z-index:-3;overflow:hidden;background:#07111b}
-#g3Intro .g3-intro-video .g3-play-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;filter:brightness(.78) contrast(1.1) saturate(1.08)}
-.g3-video-frame{position:relative;overflow:hidden;background:#08111b;aspect-ratio:16/9}
-.g3-video-frame .g3-play-canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-.g3-play-overlay{position:absolute;left:10px;bottom:10px;display:flex;align-items:center;gap:8px;padding:6px 9px;background:#06101bd9;border:1px solid #ffffff28;color:#d9f47a;font-size:8px;font-weight:1000;letter-spacing:.15em;pointer-events:none}
-.g3-play-overlay b{display:grid;place-items:center;width:19px;height:19px;border-radius:50%;background:#c9f052;color:#08111b;font-size:8px}
-.g3-video-card{transition:transform .22s,border-color .22s,box-shadow .22s}
-.g3-video-card:hover{transform:translateY(-3px);border-color:#c9f052;box-shadow:0 12px 30px #0007}
-</style>
-
 </head><body>
 
-<div id="g3Intro" role="dialog" aria-modal="true" aria-label="Gridiron 3D intro">
- <div class="g3-intro-video" aria-label="Official NFL highlight video">
-  <iframe id="g3IntroPlayer" title="Official NFL highlight video" src="about:blank"
-    referrerpolicy="strict-origin-when-cross-origin"
-    allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen"
-    allowfullscreen loading="eager"></iframe>
- </div>
- <div class="g3-intro-vignette"></div><div class="g3-intro-grain"></div>
- <div class="g3-intro-top">
-  <div class="g3-intro-brand"><div class="g3-intro-mark">G3</div><div>GRIDIRON 3D<small>THE FOOTBALL EXPERIENCE</small></div></div>
-  <div class="g3-intro-season"><span class="g3-intro-live"></span> 2026 SEASON <span>•</span> GAME DAY</div>
-  <button class="g3-intro-skip" type="button" data-g3-intro-enter>SKIP INTRO ↗</button>
- </div>
- <div class="g3-intro-content">
-  <div class="g3-intro-eyebrow">THE LEAGUE IS YOURS</div>
-  <h1 class="g3-intro-title">EVERY PLAY.<span>YOUR LEGACY.</span></h1>
-  <p class="g3-intro-subtitle">The lights are on. The crowd is ready. Step onto the field and make the moment yours.</p>
-  <div class="g3-intro-player" aria-live="polite">
-   <div class="g3-intro-player-number" id="g3IntroNumber">5</div>
-   <div class="g3-intro-player-meta"><small>FEATURED PLAYER</small><strong id="g3IntroPlayerName">JAYDEN DANIELS</strong><span id="g3IntroPlayerLine">QB · WASHINGTON COMMANDERS</span></div>
+<dialog id="g3Intro" aria-label="Gridiron 3D highlights">
+ <video id="g3IntroPlayer" muted playsinline preload="metadata" aria-label="Jayden Daniels highlights" poster="media/daniels.webp"></video>
+ <div class="film-shade"></div>
+ <header class="film-top">
+  <div class="film-logo"><span class="film-mark">G<span>3</span></span><span>GRIDIRON <i>3D</i></span></div>
+  <button id="filmList" type="button" aria-controls="filmTray" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M3 5h18M3 12h10M3 19h10M17 10l5 4.5-5 4.5z"/></svg>Highlights</button>
+ </header>
+ <div class="film-prompt" role="status" hidden><span id="filmMsg"></span><button type="button" id="filmRetry">Play</button></div>
+ <footer class="film-foot">
+  <div class="film-main">
+   <div class="film-copy">
+    <div id="filmMeta">Washington Commanders &nbsp; / &nbsp; QB 05</div>
+    <h1 id="g3IntroPlayerName">Jayden <i>Daniels</i></h1>
+    <div id="filmCaption" aria-live="polite"></div>
+   </div>
+   <button type="button" class="film-enter" data-g3-intro-enter autofocus><span id="filmCTA">Enter Gridiron</span><svg viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></button>
   </div>
-  <a id="g3IntroWatch" class="g3-intro-watch" href="https://www.youtube.com/watch?v=Acd97syZqc4" target="_blank" rel="noopener noreferrer">VIDEO NOT PLAYING? OPEN OFFICIAL HIGHLIGHT ↗</a>
-  <div class="g3-intro-actions"><button class="g3-intro-enter" type="button" data-g3-intro-enter>ENTER GRIDIRON <span>↗</span></button><span class="g3-intro-hint">PRESS ENTER TO CONTINUE</span></div>
- </div>
- <div class="g3-intro-right"><div class="g3-intro-right-label">PLAYER SPOTLIGHTS · SELECT A PLAY</div>
-  <button class="g3-intro-clip" type="button" data-g3-intro-clip="0" aria-pressed="true"><span class="g3-intro-clip-num">01</span><span class="g3-intro-clip-text"><b>Jayden Daniels</b><small>Washington · QB · Official highlights</small></span></button>
-  <button class="g3-intro-clip" type="button" data-g3-intro-clip="1" aria-pressed="false"><span class="g3-intro-clip-num">02</span><span class="g3-intro-clip-text"><b>Josh Allen</b><small>Buffalo · QB · Official highlights</small></span></button>
-  <button class="g3-intro-clip" type="button" data-g3-intro-clip="2" aria-pressed="false"><span class="g3-intro-clip-num">03</span><span class="g3-intro-clip-text"><b>Lamar Jackson</b><small>Baltimore · QB · Official highlights</small></span></button>
- </div>
- <div class="g3-intro-bottomline"><span>GRIDIRON 3D · PLAYER INTRO</span><span>OFFICIAL TEAM HIGHLIGHTS · STREAMED FROM YOUTUBE</span></div>
-</div>
+  <div class="film-controls">
+   <button type="button" id="filmPlay" aria-label="Play" title="Play"><svg viewBox="0 0 24 24"><path class="film-play-icon" d="M6 4v16l13-8Z" fill="currentColor"/><path class="film-pause-icon" d="M8 5v14M16 5v14" stroke-width="4"/></svg></button>
+   <button type="button" id="filmSound" aria-label="Unmute" title="Unmute"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="film-muted-icon" d="m16 9 6 6m0-6-6 6"/><path class="film-loud-icon" d="M16 8q4 4 0 8m3-11q7 7 0 14"/></svg></button>
+   <time id="filmTime">0:00</time>
+   <input id="filmSeek" type="range" min="0" max="1000" value="0" aria-label="Seek in video">
+   <time id="filmLength"></time>
+   <button type="button" id="filmNext" aria-label="Next highlight" title="Next highlight"><svg viewBox="0 0 24 24"><path d="M5 5v14l11-7z" fill="currentColor"/><path d="M19 5v14" stroke-width="3"/></svg></button>
+   <button type="button" id="filmFull" aria-label="Full screen" title="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></button>
+  </div>
+ </footer>
+ <section id="filmTray" aria-label="Pick a video" hidden>
+  <div class="film-group">Jayden Daniels</div>
+  <button type="button" data-film="0"><span>01</span>Hail Mary vs Chicago</button>
+  <button type="button" data-film="1"><span>02</span>Overtime vs Atlanta</button>
+  <button type="button" data-film="2" hidden><span>03</span>Full 2024 season</button>
+  <div class="film-group">On this device</div>
+  <button type="button" id="filmPick"><span>＋</span>Play a video file</button>
+  <input type="file" id="filmFile" hidden accept="video/*,.mp4,.webm,.mov">
+  <div class="film-group">More quarterbacks on YouTube</div>
+  <a target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/watch?v=ol7ZJ2_eTLs">Josh Allen ↗</a>
+  <a target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/watch?v=ICR0pvb3deY">Lamar Jackson ↗</a>
+ </section>
+</dialog>
 
+<script id="g3-cinematic-intro-script">
+(()=>{
+ 'use strict';
+ const id=s=>document.getElementById(s);
+ const root=id('g3Intro'),video=id('g3IntroPlayer'),play=id('filmPlay'),sound=id('filmSound');
+ const list=id('filmList'),tray=id('filmTray'),seek=id('filmSeek'),picker=id('filmFile');
+ const prompt=root.querySelector('.film-prompt'),retry=id('filmRetry'),enter=root.querySelector('[data-g3-intro-enter]');
+ const asset=path=>location.protocol==='file:'?'https://boogies907ak7-ui.github.io/gridiron-3d/'+path:path;
+ const films=[
+  {url:asset('media/daniels-hail-mary.mp4'),poster:asset('media/daniels.webp'),label:'Hail Mary vs Chicago  ·  Week 8',seconds:26},
+  {url:asset('media/daniels-overtime.mp4'),poster:asset('media/overtime.webp'),label:'Overtime winner vs Atlanta  ·  Week 17',seconds:18}
+ ];
+ let current=0,serial=0,local='',waiting=0,autoResume=false,replay=false;
+ const clock=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+ const label=(button,title)=>{button.title=title;button.setAttribute('aria-label',title);};
+ function controls(){
+  play.classList.toggle('playing',!video.paused);label(play,video.paused?'Play':'Pause');
+  sound.classList.toggle('muted',video.muted);label(sound,video.muted?'Unmute':'Mute');
+ }
+ function progress(){
+  const total=Number.isFinite(video.duration)?video.duration:films[current]?.seconds||0;
+  const pos=total?Math.min(1,video.currentTime/total):0;
+  seek.value=Math.round(pos*1000);seek.style.setProperty('--pos',pos*100+'%');
+  id('filmTime').textContent=clock(video.currentTime||0);
+  id('filmLength').textContent=clock(Math.round(total));
+  seek.setAttribute('aria-valuetext',clock(video.currentTime||0)+' of '+clock(Math.round(total)));
+ }
+ function panel(show){
+  tray.hidden=!show;
+  list.setAttribute('aria-expanded',String(show));
+  if(show)tray.querySelector('[aria-pressed=true]')?.focus({preventScroll:true});
+ }
+ function message(text,action=''){
+  prompt.hidden=!text;id('filmMsg').textContent=text;retry.hidden=!action;retry.textContent=action;
+ }
+ function buffering(){
+  clearTimeout(waiting);
+  waiting=setTimeout(()=>{if(root.open&&!video.error&&video.readyState<3&&!video.paused)message('Loading highlights…');},1800);
+ }
+ function fail(){
+  if(!root.open||!video.hasAttribute('src'))return;
+  clearTimeout(waiting);
+  if(current===3)message('This file can’t play here. Try an H.264 MP4.','Choose file');
+  else if(current===2)message('The season stream couldn’t load. Pick a short clip in Highlights or try again.','Retry');
+  else message('The clip couldn’t load. Pick another play or enter the game.','Retry');
+ }
+ async function resume(){
+  const request=serial;
+  if(video.error){fail();return;}
+  try{await video.play();}
+  catch(e){
+   if(request!==serial||!root.open||e.name==='AbortError')return;
+   if(e.name==='NotAllowedError')message('Ready to watch','Play');
+   else fail();
+  }
+ }
+ // The original season file is fragmented MP4. Jump to its keyframes directly
+ // so the browser doesn't have to scan hundreds of fragments before starting.
+ let detachSeason=null;
+ function seasonSource(item){
+  const mime='video/mp4; codecs="avc1.640028, mp4a.40.2"';
+  if(!window.MediaSource?.isTypeSupported(mime))return item.url;
+  const ms=new MediaSource(),url=URL.createObjectURL(ms),cancel=new AbortController();
+  const index=[[0,2308],[3337,1935733],[8342,4729999],[11144,6163875],[11678,6604125],[16450,9264324],[23123,11816721],[28262,14253493],[31465,15966476],[36069,18567391],[43076,22074616],[46079,23775233],[48949,24907793],[52286,27145182],[57291,29908911],[62429,32814953],[64598,33903692],[69436,36816173],[74608,39760588],[79279,42253015],[82149,43802436],[85485,45732611],[91224,49015726],[97998,52915812],[103804,56234905],[109343,59321525],[112346,60920672],[118552,63653571],[125559,67582585],[130230,70183107],[131765,71092033],[136770,73955781],[143443,77498060],[150117,81218982],[151318,82241034],[156323,84081415],[161762,86830769],[164765,88505585],[169736,91437103],[170937,91940331],[177944,95399635],[182616,97690642],[187688,100514250],[192959,103490784],[195962,105167038],[200600,107843745],[207274,111027636],[211845,113601063],[218418,117307709],[221421,118995969],[228428,122579986],[231431,124270942],[234768,126136966],[241308,129303274],[242242,129902687],[244311,130579799],[250750,133869972],[251952,134865365],[257457,136754222],[263630,140273641],[270370,143762756],[277043,146594404],[281882,149045473],[284885,150645155],[291558,154249349],[296696,156964887],[302402,160128127],[304437,161930555],[309142,163881724],[312145,165171120],[318818,167852491],[322856,170082094],[323990,170710206],[327327,172479392],[333300,175816496],[340307,179657887],[341641,180668153],[343310,181350985],[346646,183219853],[352485,186511048],[359159,190300307],[362162,191954469],[365832,194122808],[371838,197631929],[376843,200194791],[382282,203220058],[387020,205856768],[393693,209405352],[398698,212267816],[405272,216093466],[410277,219003925],[413747,220457847],[415615,221946961],[418618,223550129],[421721,224704826],[425058,226550412],[429162,228632325],[435869,232463248],[440840,235233268],[447514,238785780],[451618,240925922],[457223,244062277],[460560,245829590],[466066,248745219],[467067,249308570],[472072,251801233],[477811,254820896],[479079,255754626],[482449,257635474],[486519,259969257],[493526,263985627],[497397,266179233],[503203,269265338],[504971,270131624],[509976,272666870],[512379,273828337],[516416,276192943],[523089,277249884],[528828,280480657],[533833,282043572],[539139,284548224],[545278,288076015],[552252,290647289],[555488,292082335],[562028,295381464],[568701,297702870],[575375,301488966],[580380,304326506],[587053,306793372],[591691,309240357],[593693,310485955],[597297,312137390],[604304,314717202],[609409,317387298],[613813,319844553],[620820,322135549],[627227,325716290],[634167,329564852],[640840,332095947],[645445,334664488],[646813,335426359],[649816,337096899],[655722,339105089],[658725,340778116],[665465,344490471],[668801,346116818],[674140,348847328],[681147,351666995],[684484,352954844],[688555,355137811],[690356,356847750],[693693,357981654],[698698,360736519],[703703,362930149],[710476,365309725],[713713,367138483],[718685,369906971],[725625,372401715],[728628,373794143],[734334,376586051],[737670,377693009],[743610,380385525],[749349,383331095],[755655,386894700],[758658,388013004],[762862,389891436],[768368,392973759],[771371,394644237],[778344,398545491],[781381,400188565],[786586,402954460],[791858,405895231],[798865,408468359],[803536,410710659],[808107,413264002],[814781,415197364],[819786,415712577],[824257,418204202],[829462,420626505],[836135,423002233],[842842,425915136],[846612,427778078],[849949,429524522],[853920,431842459],[855588,432676034],[862595,436695700],[865598,438399660],[866766,438988119],[870103,441044358],[873439,442913580],[878444,445728335],[879612,446198360],[882949,447529848],[887787,450292325],[890790,451971514],[895027,454268890],[902034,457188440],[906973,459833095],[913179,463186365],[916516,464685112],[923523,467520146],[925291,468260665],[926959,468920794],[930296,469951549],[935301,471993041],[940006,473885782],[945711,476377862],[950716,478698049],[956956,481113277],[959959,482552100],[965631,484920961],[968634,486158553],[971971,487639997],[978010,491042327],[981981,493227266],[983349,493969332],[988821,496567681],[991824,497714455],[996829,499373561],[1003436,503366909],[1010109,506739596],[1014380,509113594],[1017383,510788344],[1024390,513142206],[1030696,516690442],[1037703,519514103],[1040706,520775816],[1044977,522569327],[1049982,524744649],[1056656,528463983],[1063329,532183674],[1064997,532971047],[1068334,534376168],[1073339,536416019],[1079612,538859088],[1084951,540940071],[1087954,542294260],[1091958,543899688],[1093626,544686115],[1099365,547000301],[1102702,548176727],[1109275,551617253],[1112278,553309148],[1119285,556901131],[1125458,560343952],[1131297,563597452],[1135334,564973260],[1142008,567547514],[1148681,570740684],[1153819,573224860],[1157156,574570002],[1163129,577161000],[1169668,578223161],[1173139,579435448],[1180146,583449644],[1183149,584581962],[1188354,586993391],[1195327,590701663],[1201500,594218123],[1206639,597084126],[1211143,599567313],[1212545,600659399],[1218017,603173323],[1224090,605993601],[1229929,609352952],[1232698,610886667],[1232932,611104887],[1236569,613134689],[1242708,616313134],[1249715,620415249],[1253052,622286352],[1256155,624021043],[1261393,626939124],[1267032,630082895],[1270035,631757451],[1274707,634363544],[1281413,638107813],[1288420,641495570],[1291590,643300665],[1296929,646188710],[1299932,647800079],[1306605,649635731],[1309675,651347012],[1315347,654209790],[1320352,656382238],[1326392,659396771],[1332798,661946893],[1339805,665273175],[1342975,667055680],[1347813,669695533],[1353252,672257005],[1359792,674937699],[1366799,678251060],[1370903,680594640],[1375207,683004764],[1376976,683872503],[1383882,687288878],[1386886,688968704],[1393459,692637022],[1396829,694032300],[1403836,697429321],[1406839,699109476],[1411777,701863900],[1416782,704796857],[1422688,707960223],[1426692,710169170],[1433666,713169882],[1439138,716279139],[1440139,716796707],[1445144,719514875],[1449682,722018640],[1454687,724511048],[1461093,727219791],[1468100,729619236],[1473739,731798288],[1477176,733719484],[1483849,736718017],[1488921,738689718],[1493926,740374726],[1500399,743336863],[1503402,744867792],[1510175,747528587],[1516782,749016031],[1522521,751403157],[1525591,753115416],[1530829,754997758],[1533932,756363959],[1538303,758796598],[1541373,760385063],[1543942,762331267],[1548380,763880415],[1553952,765299132],[1558624,766860370],[1565631,768699669],[1568867,769539649],[1575407,771363120],[1582314,773377479],[1587319,774031077],[1591156,774198674],[1595627,774604412],[1599031,774802860],[1603969,777109109],[1610642,778376364],[1615247,780175176],[1621920,782721822],[1626458,785267757],[1631864,786140982],[1634867,787862256],[1641540,790181307],[1644276,791015198],[1647980,793777703],[1652117,796052680],[1659124,800100955],[1665030,803372359],[1670035,805035876],[1674673,807115974],[1679178,808420473],[1685851,810829140],[1690422,813197603],[1693759,814228885],[1697829,815890077],[1702534,818520321],[1704169,819345652],[1711176,822614431],[1714680,824572853],[1718016,825783386],[1724189,828847187],[1729428,830560122],[1736101,832223843],[1741340,834500916],[1748113,838117141],[1751116,839763762],[1756121,842548372],[1761126,845124831],[1768066,847995283],[1772738,850199794],[1777743,851593388],[1784416,854235082],[1791423,858207168],[1797062,861363266],[1804069,864013932],[1810742,867289151],[1817416,870985341],[1824089,874503199],[1830095,877524006],[1833098,879221431],[1838470,882249187],[1841473,883931863],[1842908,884532704],[1846244,886085458],[1852784,889779319],[1858724,892863519],[1862060,894214617],[1869067,898236775],[1876041,902203512],[1879378,903828114],[1884516,906774644],[1890856,909257609],[1893859,910620503],[1897863,912814929],[1899331,913959821],[1902667,915026204],[1909007,916954064],[1914045,919760158],[1917048,921429406],[1923722,924452981],[1929694,927289856],[1936701,928539274],[1942040,930901059],[1948046,933592110],[1951049,934878020],[1957989,938760329],[1961026,940183195],[1964362,941961590],[1967699,943565722],[1971670,944990335],[1978677,947921409],[1981680,949542430],[1986685,951986450],[1990021,953848432],[1993892,955998917],[2000899,958783871],[2005570,960903433],[2007506,962033404],[2012577,963455634],[2017516,965653620],[2021520,967425889],[2028526,971329715],[2029761,972136861],[2033098,973588453],[2038169,976124614],[2041439,977956488],[2045577,980166869],[2051650,982075071],[2054653,983502153],[2060358,986752642],[2063361,988449984],[2068800,991342982],[2075807,994424364],[2078810,996014640],[2084049,998814559],[2089054,1001518817],[2094759,1004560352],[2098063,1006389116],[2101399,1007740335],[2106404,1009870328],[2113345,1011720298],[2118883,1013970901],[2123822,1016719079],[2130829,1018817367],[2133832,1020084463],[2139537,1022805345],[2146211,1024717258],[2152384,1027669580],[2159391,1029767753],[2164496,1032554793],[2165196,1033018202],[2169067,1035202640],[2171069,1036110754],[2172470,1037005983],[2179144,1039592359],[2182147,1041184718],[2188086,1043396589],[2195093,1045534921],[2198096,1046624640],[2201332,1047630968],[2203134,1049444902],[2208139,1052193936],[2212777,1054806628],[2217782,1056568353],[2224055,1059922276],[2225690,1060651867],[2227058,1061594761],[2233732,1063992449],[2240405,1066634129],[2241606,1067106469],[2247412,1069700339],[2251616,1071569209],[2258223,1075255569],[2261926,1076467896],[2266931,1076771401],[2269934,1077550627],[2273605,1079080609],[2279277,1081365570],[2285250,1083545824],[2287519,1084611097],[2291956,1087289587],[2295794,1089420097],[2302800,1091461654],[2305804,1092623373],[2310308,1094629095],[2313645,1096499307],[2320385,1099203445],[2323421,1100897884],[2328626,1103823991],[2331729,1104896379],[2338736,1105640792],[2345343,1109408356],[2348413,1110325751],[2352517,1111827180],[2359257,1115602997],[2363561,1117120558],[2368566,1118926528],[2373404,1121215679],[2379110,1124393068],[2386117,1125429962],[2390255,1127765722],[2395793,1130827396],[2399664,1132483229],[2406671,1136427173],[2410241,1138370635],[2417248,1140173067],[2421786,1142644827],[2426858,1145472466],[2433531,1148194580],[2438536,1150737874],[2442807,1153121059],[2449480,1154764844],[2454485,1157655059],[2459424,1160353267],[2464429,1161788457],[2469567,1164716916],[2472570,1166424316],[2479243,1170017200],[2485650,1172344536],[2491656,1175736501],[2497128,1178786297],[2504135,1180358697],[2510475,1184011171],[2513811,1185335184],[2520485,1189222131],[2524522,1190856654],[2531195,1194363768],[2535700,1196899454],[2542707,1199001639],[2548479,1202264405],[2555420,1204663013],[2561793,1208193914],[2564796,1209897602],[2568132,1211346215],[2572804,1213988604],[2575807,1215662014],[2581979,1219101048],[2588986,1222227490],[2592390,1224155493],[2594659,1225190722],[2599664,1228055915],[2604669,1230900364],[2608172,1233140230],[2611509,1234412472],[2618182,1237999065],[2621319,1239688418],[2627992,1243401138],[2630995,1245075872],[2632997,1247025093],[2638002,1248956493],[2641072,1250367789],[2644709,1252332722],[2648446,1254432163],[2655319,1258504598],[2662326,1262556334],[2666030,1263855622],[2671035,1266149611],[2677308,1269657977],[2683981,1273150894],[2688986,1275897908],[2692456,1277887702],[2697461,1280074281],[2701866,1282284353],[2707471,1285493625],[2713678,1289062461],[2720351,1291574701],[2723955,1293468712],[2725356,1294363651],[2731162,1297622014],[2734832,1298954424],[2739837,1301747848],[2743641,1303934012],[2750314,1306894435],[2756087,1310212952],[2759790,1311948426],[2761292,1313153654],[2766297,1314915260],[2772403,1317510850],[2777408,1320105130],[2782713,1323039505],[2784215,1323964341],[2786584,1325048650],[2788252,1325620559],[2794091,1328489434],[2798296,1330843165],[2802166,1332923939],[2808839,1334680458],[2813978,1337568258],[2817181,1338499321],[2821786,1341121075],[2826791,1343186336],[2833798,1346707376],[2836801,1348390707],[2842206,1349644952],[2847078,1352433730],[2850548,1354296496],[2854452,1356474782],[2861459,1359716165],[2867031,1362534143],[2873704,1365858083],[2874739,1366412143],[2880077,1369045758],[2883080,1370630653],[2889754,1373704329],[2893491,1375533006],[2900164,1379110002],[2906237,1382370314],[2910174,1384562814],[2915179,1387345133],[2919817,1389948771],[2926490,1393188670],[2929827,1395087997],[2934465,1397199993],[2940404,1400653242],[2945242,1403496208],[2945743,1403720783],[2949013,1404942689],[2953284,1406565898],[2959423,1409553900],[2963260,1410822722],[2968833,1413319709],[2971836,1414989305],[2976774,1417741064],[2980110,1419719640],[2985115,1422523361],[2991088,1425929943],[2998095,1429117607],[3002166,1431457194],[3006103,1433729766],[3011442,1436830580],[3014445,1438451277],[3016614,1439939780],[3020618,1441425618],[3023654,1443191476],[3029059,1446323744],[3031128,1447471034],[3034465,1449345351],[3038135,1451204969],[3043941,1454459339],[3050948,1458527347],[3054485,1460514518],[3061492,1463342716],[3065095,1465356436],[3070734,1467946785],[3076373,1471089832],[3083047,1473580639],[3088419,1476078595],[3091422,1477410590],[3096627,1480315920],[3103100,1483913226],[3104234,1484616627],[3110107,1486771914],[3114244,1488956327],[3119883,1492116046],[3125622,1494332395],[3132630,1496698113],[3135632,1497914781],[3140237,1499997149],[3141672,1501110488],[3148345,1504384463],[3155019,1507376414],[3162026,1509725191],[3165696,1511369289],[3171535,1514724073],[3177107,1517431384],[3180110,1519106051],[3187117,1521932260],[3193323,1525459815],[3198328,1527797033],[3202099,1529542585],[3205002,1531606031],[3209673,1534257158],[3216680,1536639357],[3219683,1537853933],[3223220,1539832485],[3230227,1542877059],[3234898,1545445043],[3241572,1549166043],[3248579,1551904624],[3254084,1554478221],[3260424,1558018596],[3267431,1560710265],[3270934,1562639226],[3279000,1566507863]];
+  let sb,closed=false,pending=false,init=false,broken=false,job=0,lastRange=-1,repeats=0;
+  const unhook=()=>{
+   clearTimeout(job);cancel.abort();
+   video.removeEventListener('seeking',pump);
+   video.removeEventListener('timeupdate',pump);
+  };
+  detachSeason=()=>{closed=true;unhook();URL.revokeObjectURL(url);};
+  function fallback(){
+   if(closed||broken)return;
+   broken=true;unhook();
+   video.src=item.url;video.load();buffering();resume();
+  }
+  function schedule(){clearTimeout(job);job=setTimeout(pump,50);}
+  async function range(start,end){
+   const r=await fetch(item.url,{headers:{Range:'bytes='+start+'-'+(end-1)},signal:cancel.signal,credentials:'omit',referrerPolicy:'no-referrer'});
+   if(r.status!==206||r.headers.get('Content-Range')!=='bytes '+start+'-'+(end-1)+'/1566534160')throw Error('Recording changed');
+   const data=new Uint8Array(await r.arrayBuffer());
+   if(data.length!==end-start)throw Error('Incomplete segment');
+   // Ignore the QuickTime chapter track for MediaSource. Keeping the box
+   // lengths and sample offsets intact leaves all video and audio unchanged.
+   if(start===0){
+    for(const offset of [292,920,1324,1911,3860])data.set([102,114,101,101],offset+4);
+   }
+   return data;
+  }
+  async function pump(){
+   if(closed||broken||pending||!sb||ms.readyState==='closed'||sb.updating)return;
+   const time=video.currentTime;
+   try{
+    let edge=time;
+    for(let i=0;i<sb.buffered.length;i++){
+     const a=sb.buffered.start(i),b=sb.buffered.end(i);
+     if(a<=time+.09&&time<=b+.04)edge=b;
+     if(b<time-26||a>time+48){sb.remove(a,b);return;}
+     if(a<time-42){sb.remove(0,time-18);return;}
+     if(b>time+78){sb.remove(time+44,item.seconds+.5);return;}
+    }
+    // The final audio/video samples finish shortly before the movie header's duration.
+    if(edge>item.seconds-.75&&sb.buffered.length&&sb.buffered.end(sb.buffered.length-1)>item.seconds-.75){
+     if(ms.readyState==='open')ms.endOfStream();
+     return;
+    }
+    if(edge-time>22)return;
+    let k=0;
+    if(init)while(k<index.length-2&&index[k+1][0]<=edge*1000+60)k++;
+    let last=k+1;
+    if(init)while(last<index.length-1&&index[last][0]-index[k][0]<8800)last++;
+    // Bound retries when a browser cannot decode a fragment.
+    repeats=k===lastRange?repeats+1:0;lastRange=k;
+    if(repeats>1){fallback();return;}
+    pending=true;
+    const data=await range(init?index[k][1]:0,index[last][1]);
+    if(closed||broken)return;
+    init=true;sb.appendBuffer(data);
+   }catch(e){fallback();}
+   finally{pending=false;}
+  }
+  ms.addEventListener('sourceopen',()=>{
+   if(closed||broken||sb)return;
+   try{
+    sb=ms.addSourceBuffer(mime);ms.duration=item.seconds;
+    sb.addEventListener('updateend',schedule);sb.addEventListener('error',fallback);
+    video.addEventListener('seeking',pump);video.addEventListener('timeupdate',pump);pump();
+   }catch{fallback();}
+  },{once:true});
+  return url;
+ }
+ function stopSeason(){if(detachSeason){detachSeason();detachSeason=null;}}
+ function load(i){
+  if(!films[i]||!root.open)return;
+  ++serial;stopSeason();autoResume=false;current=i;panel(false);clearTimeout(waiting);message('');
+  video.pause();video.controls=false;
+  const item=films[i];
+  video.poster=item.poster||'';
+  root.style.setProperty('--still',item.poster?'url('+item.poster+')':'none');
+  video.src=i===2?seasonSource(item):item.url;video.setAttribute('aria-label',item.label);
+  id('filmMeta').textContent=i===3?'Local video':'Washington Commanders   /   QB 05';
+  id('g3IntroPlayerName').innerHTML=i===3?'My <i>replay</i>':'Jayden <i>Daniels</i>';
+  id('filmCaption').textContent=item.label;
+  tray.querySelectorAll('[data-film]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.film===i)));
+  video.load();progress();controls();buffering();resume();
+ }
+ function open(i,fromMenu=false){
+  replay=fromMenu;
+  id('filmCTA').textContent=replay?'Back to menu':'Enter Gridiron';
+  if(!root.open)root.showModal();
+  video.muted=!fromMenu;
+  load(i);
+ }
+ function exit(){
+  if(!root.open)return;
+  ++serial;clearTimeout(waiting);autoResume=false;
+  panel(false);stopSeason();video.pause();video.removeAttribute('src');video.load();
+  if(local){URL.revokeObjectURL(local);local='';delete films[3];}
+  root.close();document.body.classList.add('g3-intro-complete');
+ }
+ function next(){load(current===0?1:0);}
+ function toggle(){
+  if(!tray.hidden){panel(false);return;}
+  if(video.paused)resume();else video.pause();
+ }
+ list.onclick=()=>panel(tray.hidden);
+ enter.onclick=exit;
+ root.oncancel=e=>{e.preventDefault();if(!tray.hidden)panel(false);else exit();};
+ play.onclick=toggle;video.onclick=()=>{if(!video.controls)toggle();};
+ sound.onclick=()=>{video.muted=!video.muted;controls();};
+ id('filmNext').onclick=next;
+ id('filmPick').onclick=()=>picker.click();
+ picker.onchange=()=>{
+  const file=picker.files[0];if(!file)return;
+  if(local)URL.revokeObjectURL(local);
+  local=URL.createObjectURL(file);films[3]={url:local,label:file.name};picker.value='';load(3);
+ };
+ retry.onclick=()=>{if(video.error&&current===3)picker.click();else if(video.error)load(current);else resume();};
+ seek.oninput=()=>{if(Number.isFinite(video.duration))video.currentTime=video.duration*Number(seek.value)/1000;progress();};
+ const full=id('filmFull');
+ if(!video.requestFullscreen&&!video.webkitEnterFullscreen)full.hidden=true;
+ full.onclick=async()=>{
+  try{
+   video.controls=true;
+   if(video.requestFullscreen)await video.requestFullscreen();
+   else video.webkitEnterFullscreen();
+  }catch{video.controls=false;message('Full screen unavailable');setTimeout(()=>message(''),1800);}
+ };
+ document.addEventListener('fullscreenchange',()=>{video.controls=document.fullscreenElement===video;});
+ video.addEventListener('webkitendfullscreen',()=>{video.controls=false;});
+ for(const event of ['timeupdate','durationchange','loadedmetadata'])video.addEventListener(event,progress);
+ for(const event of ['volumechange','pause','play'])video.addEventListener(event,controls);
+ video.addEventListener('playing',()=>{clearTimeout(waiting);message('');controls();});
+ video.addEventListener('waiting',buffering);
+ video.addEventListener('error',fail);
+ video.addEventListener('ended',()=>{
+  if(!root.open)return;
+  if(replay||current>1||video.controls){video.currentTime=0;controls();return;}
+  next();
+ });
+ document.addEventListener('visibilitychange',()=>{
+  if(!root.open)return;
+  if(document.hidden){autoResume=!video.paused;video.pause();}
+  else if(autoResume){autoResume=false;resume();}
+ });
+ document.addEventListener('click',e=>{
+  const card=e.target.closest('[data-film-replay]');
+  if(card){open(+card.dataset.filmReplay,true);return;}
+  if(!root.open)return;
+  const choice=e.target.closest('[data-film]');
+  if(choice){load(+choice.dataset.film);enter.focus({preventScroll:true});return;}
+  if(!list.contains(e.target)&&!tray.contains(e.target))panel(false);
+ });
+ window.addEventListener('keydown',e=>{
+  if(!root.open||video.controls||e.ctrlKey||e.altKey||e.metaKey)return;
+  e.stopPropagation();
+  if(e.key==='Escape'){e.preventDefault();if(!tray.hidden){panel(false);list.focus();}else exit();return;}
+  if(e.target===seek||!tray.hidden)return;
+  if(e.key==='Enter'||e.key===' '){
+   if(e.target.closest('button,a,input')&&e.target!==enter)return;
+   e.preventDefault();if(!e.repeat)exit();
+  }else if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();if(!e.repeat)next();}
+  else if(e.key.toLowerCase()==='m'&&!e.repeat)sound.click();
+ },true);
+ // The optional season link lives in the visitor's URL fragment, never in the shared build.
+ // Only the known recording is accepted. No arbitrary URL or player HTML is loaded.
+ async function start(){
+  const key=new URLSearchParams(location.hash.slice(1)).get('season');
+  if(key&&/^[a-z0-9]{12,40}\.[a-z0-9]{12,40}$/i.test(key)&&window.crypto?.subtle){
+   const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(key));
+   if(Array.from(new Uint8Array(hash),n=>n.toString(16).padStart(2,'0')).join('')==='f25f23c2aa6c1ce57ea48daa265b4641626343c8526c19f4860300e18fbcb348'){
+    const [file,access]=key.split('.');
+    films[2]={url:'https://dl.dropboxusercontent.com/scl/fi/'+file+'/Jayden-Daniels-2024-Season-Highlights.mp4?rlkey='+access+'&raw=1',poster:films[0].poster,label:'2024 season highlights',seconds:3279};
+    tray.querySelector('[data-film="2"]').hidden=false;
+    open(2);return;
+   }
+  }
+  open(0);
+ }
+ start().catch(()=>open(0));
+})();
+</script>
 <div id="hud"><div id="sb"></div><div id="dn"></div></div><div id="rosterStatus"></div><div id="msg"></div><div id="commentaryBox" aria-live="polite" aria-atomic="true"></div><div id="panel"></div>
 <div id="touchdownOverlay" hidden aria-hidden="true">
  <div class="td-wash"></div>
@@ -556,10 +839,10 @@ body[data-stadium="night"] canvas{filter:saturate(1.18) brightness(.78) contrast
 
     <section class="g3-lower-grid">
      <div class="g3-highlight-panel" id="highlightSection">
-      <div class="g3-section-head compact"><div><div class="g3-eyebrow">FROM AROUND THE LEAGUE</div><h2>THE HIGHLIGHT ZONE</h2></div><a href="https://www.youtube.com/@NFL" target="_blank" rel="noopener">NFL VIDEO HUB ↗</a></div>
+      <div class="g3-section-head compact"><div><div class="g3-eyebrow">JAYDEN DANIELS &nbsp; / &nbsp; WASHINGTON</div><h2>THE HIGHLIGHT ZONE</h2></div><a href="https://www.youtube.com/@NFL" target="_blank" rel="noopener noreferrer">NFL VIDEO HUB ↗</a></div>
       <div class="g3-video-grid">
-       <article class="g3-video-card"><div class="g3-video-frame"><canvas class="g3-play-canvas" data-scene="run" aria-label="Animated football rushing play"></canvas><span class="g3-play-overlay">PLAY RECREATION <b>▶</b></span></div><div class="g3-video-meta"><span>GRIDIRON 3D · REPLAY</span><b>BREAKAWAY RUN</b><small>Explosive open-field play</small></div></article>
-       <article class="g3-video-card"><div class="g3-video-frame"><canvas class="g3-play-canvas" data-scene="pass" aria-label="Animated football passing play"></canvas><span class="g3-play-overlay">PLAY RECREATION <b>▶</b></span></div><div class="g3-video-meta"><span>GRIDIRON 3D · REPLAY</span><b>GAME-WINNING DEEP BALL</b><small>Read the defense and deliver</small></div></article>
+       <button class="g3-video-card" type="button" data-film-replay="0"><span class="g3-video-frame"><img src="media/throw.webp" alt="" loading="lazy"><span>▶ &nbsp; 0:26</span></span><span class="g3-video-meta"><span>WEEK 8 &nbsp; / &nbsp; VS CHICAGO</span><b>HAIL MARY</b></span></button>
+       <button class="g3-video-card" type="button" data-film-replay="1"><span class="g3-video-frame"><img src="media/overtime.webp" alt="" loading="lazy"><span>▶ &nbsp; 0:18</span></span><span class="g3-video-meta"><span>WEEK 17 &nbsp; / &nbsp; VS ATLANTA</span><b>OVERTIME WINNER</b></span></button>
       </div>
      </div>
      <aside class="g3-side-stack">
@@ -1832,7 +2115,7 @@ function setBallInPlayerHand(index){
 }
 C.position.set(-8,16,46);
 var GRIDIRON_CAMERA_MODE='sideline';
-(function loop(){requestAnimationFrame(loop);const d=dir(),lv=G&&G.lv,flight=lv&&lv.th;
+(function loop(){requestAnimationFrame(loop);if($('g3Intro').open||!$('menu').hidden)return;const d=dir(),lv=G&&G.lv,flight=lv&&lv.th;
  const viewX=flight?(fx+flight.to.x)*.5:fx;
  // Low sideline angle: see the players in profile and keep the field perspective visible.
  const targetDistance=flight?53:lv&&lv.scramble?39:44;
@@ -3265,161 +3548,5 @@ if(MH.boothStyle&&$('commentaryStyle'))$('commentaryStyle').value=MH.boothStyle;
 })();
 </script>
 
-
-<script id="g3-cinematic-intro-script">
-(()=>{
- const root=document.getElementById('g3Intro');
- if(!root)return;
- const name=document.getElementById('g3IntroPlayerName');
- const line=document.getElementById('g3IntroPlayerLine');
- const number=document.getElementById('g3IntroNumber');
- const player=document.getElementById('g3IntroPlayer');
- const watch=document.getElementById('g3IntroWatch');
- // Official player highlights. Videos remain hosted by the NFL and team channels.
- const clips=[
-  {video:'Acd97syZqc4',name:'JAYDEN DANIELS',line:'QB · WASHINGTON COMMANDERS',number:'5',label:'Best plays · Washington Commanders',watch:'https://www.youtube.com/watch?v=Acd97syZqc4'},
-  {video:'ol7ZJ2_eTLs',name:'JOSH ALLEN',line:'QB · BUFFALO BILLS',number:'17',label:'59 minutes of highlights · Buffalo Bills',watch:'https://www.youtube.com/watch?v=ol7ZJ2_eTLs'},
-  {video:'ICR0pvb3deY',name:'LAMAR JACKSON',line:'QB · BALTIMORE RAVENS',number:'8',label:'Top 10 plays · Baltimore Ravens',watch:'https://www.youtube.com/watch?v=ICR0pvb3deY'}
- ];
- let active=0,entered=false;
- function loadClip(index){
-  active=(index+clips.length)%clips.length;
-  const clip=clips[active];
-  name.textContent=clip.name;line.textContent=clip.line;number.textContent=clip.number;
-  // NFL highlights are blocked from playback in external embeds by the rights holder.
-  // Keep the intro self-contained and send viewers to the official YouTube page.
-  if(watch){
-   watch.href=clip.watch;
-   watch.textContent='WATCH '+clip.name+' ON YOUTUBE ↗';
-   watch.setAttribute('aria-label','Watch '+clip.name+' highlights on YouTube');
-  }
-  root.querySelectorAll('[data-g3-intro-clip]').forEach(button=>button.setAttribute('aria-pressed',String(Number(button.dataset.g3IntroClip)===active)));
- }
- function enter(){
-  if(entered)return;entered=true;
-  root.classList.add('g3-intro-leaving');
-  window.setTimeout(()=>{root.hidden=true;root.classList.remove('g3-intro-leaving');},720);
-  document.body.classList.add('g3-intro-complete');
- }
- root.addEventListener('click',event=>{
-  const enterButton=event.target.closest('[data-g3-intro-enter]');
-  if(enterButton){enter();return;}
-  const clipButton=event.target.closest('[data-g3-intro-clip]');
-  if(clipButton)loadClip(Number(clipButton.dataset.g3IntroClip));
- });
- document.addEventListener('keydown',event=>{
-  if(entered)return;
-  if(event.key==='Enter'||event.key===' '){
-   if(event.target && /^(A|BUTTON|INPUT|SELECT|TEXTAREA)$/.test(event.target.tagName) && event.key===' ')return;
-   event.preventDefault();enter();
-  }
-  if(event.key==='ArrowRight')loadClip(active+1);
-  if(event.key==='ArrowLeft')loadClip(active-1);
- });
- loadClip(0);
-})();
-</script>
-
-<script id="g3-original-highlight-animation">
-(()=>{
- const canvases=[...document.querySelectorAll('.g3-play-canvas')];
- if(!canvases.length)return;
- const reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
- const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
- function rounded(ctx,x,y,w,h,r){ctx.beginPath();ctx.roundRect?ctx.roundRect(x,y,w,h,r):(ctx.rect(x,y,w,h));}
- function player(ctx,x,y,s,color,num,phase,pose='run',accent='#f4f7fa'){
-  const sway=Math.sin(phase*7)*.10;
-  ctx.save();ctx.translate(x,y);ctx.scale(s,s);
-  ctx.fillStyle='#0008';ctx.beginPath();ctx.ellipse(0,2,25,6,0,0,Math.PI*2);ctx.fill();
-  // legs and cleats
-  ctx.strokeStyle='#101820';ctx.lineWidth=8;ctx.lineCap='round';
-  const stride=Math.sin(phase*8)*10;
-  ctx.beginPath();ctx.moveTo(-5,-14);ctx.lineTo(-8+stride,-2);ctx.lineTo(-13+stride,-1);ctx.stroke();
-  ctx.beginPath();ctx.moveTo(5,-14);ctx.lineTo(9-stride,-3);ctx.lineTo(15-stride,-2);ctx.stroke();
-  // jersey body
-  ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(-12,-39);ctx.quadraticCurveTo(0,-45,12,-39);ctx.lineTo(15,-17);ctx.quadraticCurveTo(0,-11,-15,-17);ctx.closePath();ctx.fill();
-  ctx.strokeStyle=accent;ctx.lineWidth=1.7;ctx.beginPath();ctx.moveTo(-9,-35);ctx.lineTo(-13,-23);ctx.moveTo(9,-35);ctx.lineTo(13,-23);ctx.stroke();
-  ctx.fillStyle=accent;ctx.font='bold 8px Arial';ctx.textAlign='center';ctx.fillText(String(num),0,-25);
-  // arms, changing pose based on play
-  ctx.strokeStyle=color;ctx.lineWidth=7;ctx.lineCap='round';
-  if(pose==='throw'){
-   ctx.beginPath();ctx.moveTo(-10,-34);ctx.lineTo(-21,-25);ctx.lineTo(-28,-34);ctx.stroke();
-   ctx.beginPath();ctx.moveTo(10,-34);ctx.lineTo(20,-45);ctx.lineTo(27,-48);ctx.stroke();
-  }else if(pose==='catch'){
-   ctx.beginPath();ctx.moveTo(-10,-34);ctx.lineTo(-21,-47);ctx.lineTo(-25,-52);ctx.stroke();
-   ctx.beginPath();ctx.moveTo(10,-34);ctx.lineTo(21,-47);ctx.lineTo(25,-52);ctx.stroke();
-  }else{
-   ctx.beginPath();ctx.moveTo(-10,-34);ctx.lineTo(-19,-28+stride*.35);ctx.stroke();
-   ctx.beginPath();ctx.moveTo(10,-34);ctx.lineTo(18,-27-stride*.35);ctx.stroke();
-  }
-  // shoulder pads and helmet
-  ctx.fillStyle=color;ctx.beginPath();ctx.ellipse(-10,-37,7,5,-.2,0,Math.PI*2);ctx.ellipse(10,-37,7,5,.2,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle='#d9e3eb';ctx.beginPath();ctx.arc(0,-47,9,Math.PI,Math.PI*2);ctx.lineTo(9,-43);ctx.quadraticCurveTo(0,-34,-9,-43);ctx.closePath();ctx.fill();
-  ctx.fillStyle=accent;ctx.fillRect(1,-44,9,2);
-  ctx.restore();
- }
- function drawBall(ctx,x,y,s,rotation){
-  ctx.save();ctx.translate(x,y);ctx.rotate(rotation);ctx.scale(s,s);
-  ctx.fillStyle='#9a5424';ctx.beginPath();ctx.ellipse(0,0,9,5.2,0,0,Math.PI*2);ctx.fill();
-  ctx.strokeStyle='#f3e4c8';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-3,-4);ctx.lineTo(-3,4);ctx.moveTo(2,-3);ctx.lineTo(2,3);ctx.stroke();ctx.restore();
- }
- function render(canvas,now){
-  const rect=canvas.getBoundingClientRect();if(rect.width<2||rect.height<2)return;
-  const dpr=Math.min(window.devicePixelRatio||1,1.6),w=Math.round(rect.width*dpr),h=Math.round(rect.height*dpr);
-  if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
-  const ctx=canvas.getContext('2d');if(!ctx)return;
-  ctx.setTransform(dpr,0,0,dpr,0,0);
-  const W=rect.width,H=rect.height,scene=canvas.dataset.scene||'pass';
-  const t=reduced?0:now/1000,cycle=t%8,p=cycle/8;
-  // night stadium sky and lights
-  const sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#07111f');sky.addColorStop(.48,'#15283a');sky.addColorStop(1,'#10251c');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
-  const glow=ctx.createRadialGradient(W*.62,H*.24,5,W*.62,H*.24,Math.max(W,H)*.7);glow.addColorStop(0,'#526b7c55');glow.addColorStop(1,'#07111f00');ctx.fillStyle=glow;ctx.fillRect(0,0,W,H);
-  // crowd / stadium stands
-  ctx.fillStyle='#111e2b';ctx.beginPath();ctx.moveTo(0,H*.29);ctx.lineTo(W,H*.25);ctx.lineTo(W,H*.55);ctx.lineTo(0,H*.58);ctx.closePath();ctx.fill();
-  for(let row=0;row<5;row++)for(let i=0;i<Math.ceil(W/15);i++){
-   const x=i*15+(row%2)*7,y=H*(.32+row*.043)+Math.sin(i*.31+row)*3;
-   ctx.fillStyle=['#e2e7df','#91a7ba','#d0bd87','#647e9b','#f0f4f4'][Math.abs((i*7+row*3)%5)];ctx.globalAlpha=.18+((i+row)%4)*.055;ctx.fillRect(x,y,3,3);
-  }ctx.globalAlpha=1;
-  // stadium light banks
-  for(const side of [0,1]){const x=side?W*.94:W*.06;ctx.fillStyle='#f6f6db';for(let i=0;i<5;i++){ctx.beginPath();ctx.arc(x+(i-2)*7,H*.16,2.3,0,Math.PI*2);ctx.fill();}ctx.fillStyle='#eaf4ff12';ctx.beginPath();ctx.ellipse(x,H*.25,W*.12,H*.2,0,0,Math.PI*2);ctx.fill();}
-  // field plane
-  const top=H*.47;const field=ctx.createLinearGradient(0,top,0,H);field.addColorStop(0,'#23723e');field.addColorStop(1,'#0c4827');ctx.fillStyle=field;ctx.beginPath();ctx.moveTo(0,top);ctx.lineTo(W,top-10);ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.closePath();ctx.fill();
-  ctx.save();ctx.beginPath();ctx.moveTo(0,top);ctx.lineTo(W,top-10);ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.closePath();ctx.clip();
-  for(let i=-3;i<8;i++){
-   const yy=top+(H-top)*(i+3)/10;ctx.strokeStyle='rgba(238,249,231,.54)';ctx.lineWidth=Math.max(1,H*.002);ctx.beginPath();ctx.moveTo(0,yy);ctx.lineTo(W,yy-5);ctx.stroke();
-   if(i>=0&&i<=5){ctx.fillStyle='#f2f7ed88';ctx.font=`${Math.max(7,H*.025)}px Arial`;ctx.fillText(String(10+i*10),W*.05,yy-4);ctx.fillText(String(10+i*10),W*.91,yy-4);}
-  }
-  for(let i=0;i<8;i++){ctx.fillStyle=i%2?'#ffffff05':'#001b0b08';ctx.fillRect(i*W/8,top,W/8,H-top);}
-  ctx.restore();
-  // goal posts silhouette
-  ctx.strokeStyle='#d4dce3';ctx.lineWidth=Math.max(2,W*.003);ctx.beginPath();ctx.moveTo(W*.78,H*.48);ctx.lineTo(W*.78,H*.31);ctx.moveTo(W*.69,H*.31);ctx.lineTo(W*.87,H*.31);ctx.moveTo(W*.69,H*.31);ctx.lineTo(W*.69,H*.36);ctx.moveTo(W*.87,H*.31);ctx.lineTo(W*.87,H*.36);ctx.stroke();
-  const scale=clamp(W/900,.45,1.35),ground=H*.77;
-  const pulse=Math.sin(cycle*Math.PI/4);
-  if(scene==='run'){
-   const runnerX=W*(.18+.67*(.5-.5*Math.cos(p*Math.PI*2)));const defenderX=W*(.67+.13*Math.sin(p*Math.PI*2));
-   // speed streaks
-   ctx.strokeStyle='#e7f3f455';ctx.lineWidth=2;for(let i=0;i<7;i++){const yy=H*(.57+i*.035);ctx.beginPath();ctx.moveTo(W*.08+i*9,yy);ctx.lineTo(W*(.2+.06*Math.sin(t+i)),yy);ctx.stroke();}
-   player(ctx,runnerX,ground,scale,'#242b58',8,t,'run','#ffffff');player(ctx,defenderX,ground+7,scale*.94,'#e1e5e9',23,t+1,'run','#252b38');
-   drawBall(ctx,runnerX+13,ground-43*scale,scale,Math.sin(t*5)*.25);
-  }else{
-   const qbX=W*.25,receiverX=W*(.7+.08*Math.sin(p*Math.PI*2));
-   player(ctx,qbX,ground,scale,scene==='touch'?'#b6222d':'#173f8d',scene==='touch'?15:17,t,'throw','#ffffff');
-   player(ctx,receiverX,ground-4,scale,scene==='touch'?'#f5f6f8':'#c62d38',scene==='touch'?11:14,t+1,cycle>4?'catch':'run','#ffffff');
-   const bx=qbX+W*(.12+.42*p),by=ground-55*scale- Math.sin(p*Math.PI)*H*.29;
-   drawBall(ctx,bx,by,scale,Math.atan2(-Math.cos(p*Math.PI)*H*.29,W*.42));
-   if(cycle>5.8){ctx.strokeStyle='#eaf4ff55';ctx.lineWidth=2;ctx.beginPath();ctx.arc(receiverX,ground-35*scale,25*scale,Math.PI,Math.PI*1.9);ctx.stroke();}
-  }
-  // cinematic broadcast lower third on intro only
-  if(canvas.id==='g3IntroCanvas'){
-   const barY=H*.84;ctx.fillStyle='#06101bdc';ctx.fillRect(W*.035,barY,W*.55,H*.095);ctx.fillStyle='#c9f052';ctx.fillRect(W*.035,barY,4,H*.095);
-   ctx.fillStyle='#c9f052';ctx.font=`900 ${Math.max(8,H*.018)}px Arial`;ctx.fillText(scene==='run'?'QB SCRAMBLE':'DOWNFIELD THROW',W*.055,barY+H*.03);
-   ctx.fillStyle='#ffffff';ctx.font=`1000 ${Math.max(11,H*.027)}px Arial`;ctx.fillText(scene==='run'?'BREAKING FREE':'THE DEEP BALL',W*.055,barY+H*.068);
-   ctx.fillStyle='#ffffffbb';ctx.font=`800 ${Math.max(7,H*.014)}px Arial`;ctx.textAlign='right';ctx.fillText('GRIDIRON 3D  ·  CINEMATIC PLAY RECREATION',W*.965,H*.94);ctx.textAlign='left';
-  }
- }
- let raf=0;function frame(now){for(const canvas of canvases)render(canvas,now);raf=requestAnimationFrame(frame);}raf=requestAnimationFrame(frame);
- document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelAnimationFrame(raf);}else{cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);}});
-})();
-</script>
 
 </body></html>
