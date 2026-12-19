@@ -2609,7 +2609,11 @@ function ratedVectorMove(index,vx,vz,baseSpeed,dt,sprint=false){
 }
 const mv=(i,tx,tz,sp,dt)=>{const p=PL[i].position,dx=tx-p.x,dz=tz-p.z,m=Math.hypot(dx,dz);ratedVectorMove(i,m>.01?dx/m:0,m>.01?dz/m:0,sp*Math.min(1,m/1.25),dt,false)};
 const hyp=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
-function livePlay(po,pd){return new Promise(res=>{
+const netFrames=new Map(),netResults=new Map();
+function netSnapshot(){return {p:PL.map(p=>[p.position.x,p.position.y,p.position.z,p.rotation.y]),b:ball.position.toArray()};}
+function netApplyFrame(f){if(!f||!Array.isArray(f.p)||f.p.length!==PL.length)return;f.p.forEach((v,i)=>{PL[i].position.set(v[0],v[1],v[2]);PL[i].rotation.y=v[3]});ball.position.fromArray(f.b);fx=ball.position.x;cz=ball.position.z;}
+function netWatchPlay(){const n=G.n;return new Promise(resolve=>{let last=0;G.lv={ctl:-1,th:null,throwTo:()=>false};function tick(now){const f=netFrames.get(n);if(f&&f!==last){netApplyFrame(f);last=f;}const result=netResults.get(n);if(result){netApplyFrame(result.frame);netResults.delete(n);netFrames.delete(n);G.lv=null;resolve(result.r);return;}requestAnimationFrame(tick);}requestAnimationFrame(tick);});}
+function livePlay(po,pd){if(online&&ONLINE_SIDE!==G.poss)return netWatchPlay();return new Promise(res=>{
  const d=dir(),los=wx(G.pos),rt=TM[G.t[G.poss]][3]-TM[G.t[1-G.poss]][4],hOff=slotT[G.poss]=='human',run=po<2,ai=aiProfile(),blockSeconds=5.0,P=i=>PL[i].position,pp=PL.map(p=>p.position.clone()),
   B=G.lv={car:9,th:null,ph:'live',act:0,cool:{},vel:[],t:0,pass:0,cx:0,k:0,scramble:false,staminaNow:null,qbStart:P(9).clone(),intReturning:false,intPlayer:-1,intStart:null,intStartProgress:0,intReturnY:0,intElapsed:0,blockerMap:{},defenderBlock:{},blockPairs:{},blockUntil:{},userRusher:-1,onlineLive:ONLINE_SIDE!==null&&!!online,netSeq:0,lastNetSend:0,pendingNetAct:false,pendingNetDive:false,pendingThrow:null,remoteSeqSeen:-1,diveState:null,diveCooldown:0,dive:0,rand:mb((G.seed+G.n*977+0x51f15e)|0),frameErrors:0};
  B.snapping=true;B.queuedThrow=-1;B.queuedThrowRemote=false;B.snapElapsed=0;B.snapFrom=new THREE.Vector3(los,.52,0);B.snapTo=new THREE.Vector3(P(9).x+d*.34,1.55,P(9).z+.12);B.catchReadyReceiver=-1;B.catchReadyDefender=-1;ball.position.copy(B.snapFrom);
@@ -2645,6 +2649,7 @@ function livePlay(po,pd){return new Promise(res=>{
   else if(B.pass)r={k:'pass',comp:1,air:Math.max(1,Math.round((B.cx-los)*d)),y,t:B.k,m:'Pass complete to '+TG[B.k].n};
   else{r={k:'run',y,zs:1,m:B.car==9?'QB scramble':'Run'};const carry=fieldRating(B.car,'carrying');if(B.rand()<Math.max(.002,.022-(carry-60)*.00022)){r.to=1;r.m='FUMBLE! '+r.m}}
   r.liveAction=true;
+  if(online)online.emit('playResult',{n:G.n,r,frame:netSnapshot()});
   RB.forEach(b=>b.style.display='none');G.lv=null;REMOTE_LIVE_INPUT=null;REMOTE_LIVE_ACTIONS=[];$('panel').innerHTML='';if(poseDelay)setTimeout(()=>res(r),poseDelay);else res(r);
  };
  B.throwTo=(k,fromRemote=false)=>{
@@ -2760,7 +2765,7 @@ function livePlay(po,pd){return new Promise(res=>{
    const remoteIndex=remoteControlledIndex;
    if(remotePacket&&remoteIndex>=0)moveControlled(remoteIndex,Number(remotePacket.moveX)||0,Number(remotePacket.moveZ)||0,!!remotePacket.sprint);
    if(now-B.lastNetSend>=50){
-    B.netSeq++;online.emit('liveInput',{gameNo:G.n,seq:B.netSeq,index:ctl,moveX:ux,moveZ:uz,sprint:!!spd,act:B.pendingNetAct,dive:B.pendingNetDive,throwTo:B.pendingThrow});
+    online.emit('playFrame',{n:G.n,frame:netSnapshot()});B.netSeq++;online.emit('liveInput',{gameNo:G.n,seq:B.netSeq,index:ctl,moveX:ux,moveZ:uz,sprint:!!spd,act:B.pendingNetAct,dive:B.pendingNetDive,throwTo:B.pendingThrow});
     B.pendingNetAct=false;B.pendingNetDive=false;B.pendingThrow=null;B.lastNetSend=now;
    }
   }
@@ -3016,7 +3021,7 @@ async function game(){while(G.q<=4){const n=++G.n,o=G.poss,d=1-o;hud();$('msg').
   else if(LIVE&&po<4)r=await livePlay(po,pd);
   else{r=R0();await anim(r)}
   await broadcastReplay();
-  const mhPrePlay={poss:G.poss,pos:G.pos,down:G.down,ytg:G.ytg,q:G.q,clockSeconds:G.clockSeconds,seed:G.seed,teams:G.t.slice()};mhApplyWeatherToResult(r);const scoringSide=G.poss;const m=apply(r);mhRecordPlay(r,m,mhPrePlay,scoringSide);$('msg').textContent=m;hud();playByPlayResult(r,m,scoringSide);if(G.playerStamina)for(const side of G.playerStamina)for(let i=0;i<side.length;i++)side[i]=Math.min(100,side[i]+3.5);const periodMessage=await advanceGameClock(r);if(periodMessage){$('msg').textContent=m+periodMessage;hud();if(periodMessage.includes('HALFTIME'))await mhShowHalftime()}
+  const mhPrePlay={poss:G.poss,pos:G.pos,down:G.down,ytg:G.ytg,q:G.q,clockSeconds:G.clockSeconds,seed:G.seed,teams:G.t.slice()};if(!online)mhApplyWeatherToResult(r);const scoringSide=G.poss;const m=apply(r);mhRecordPlay(r,m,mhPrePlay,scoringSide);$('msg').textContent=m;hud();playByPlayResult(r,m,scoringSide);if(G.playerStamina)for(const side of G.playerStamina)for(let i=0;i<side.length;i++)side[i]=Math.min(100,side[i]+3.5);const periodMessage=await advanceGameClock(r);if(periodMessage){$('msg').textContent=m+periodMessage;hud();if(periodMessage.includes('HALFTIME'))await mhShowHalftime()}
   const kickoffAfterScore=m.startsWith('TOUCHDOWN!')||(r.k==='fg'&&r.ok);
   if(m.startsWith('TOUCHDOWN!')){
    const scorer=Number.isInteger(r.scorer)?r.scorer:(r.k==='pass'?(TG[r.t]?.i??6):10);
@@ -3040,10 +3045,12 @@ $('go').onclick=async()=>{wakeGameAudio();const md=$('md').value,h=+$('th').valu
   LIVE=true;hot=false;box={};waits={};
   const code=$('rc').value.trim().toLowerCase().replace(/[^a-z0-9]/g,'')||'room';
   const me=+$('sl').value,mine=me?a:h,st=$('st');
-  ONLINE_SIDE=me;REMOTE_LIVE_INPUT=null;REMOTE_LIVE_ACTIONS=[];
+  ONLINE_SIDE=me;netFrames.clear();netResults.clear();REMOTE_LIVE_INPUT=null;REMOTE_LIVE_ACTIONS=[];
   online=await joinGridironRoom(code,me,st);
   slotT=me?['remote','human']:['human','remote'];let started=false,tries=0,iv;
   online.on('pick',m=>{if(m.isMe||!m.data)return;box[m.data.k]=m.data.v;if(waits[m.data.k]){waits[m.data.k](m.data.v);delete waits[m.data.k]}});
+  online.on('playFrame',m=>{const p=m.data;if(p&&Number.isInteger(p.n)&&p.frame)netFrames.set(p.n,p.frame);});
+  online.on('playResult',m=>{const p=m.data;if(p&&Number.isInteger(p.n)&&p.r&&p.frame)netResults.set(p.n,p);});
   online.on('liveInput',m=>{
    const packet=m.data;if(!packet||!Number.isInteger(packet.gameNo)||!Number.isInteger(packet.seq))return;
    const received={...packet,receivedAt:Date.now()};
