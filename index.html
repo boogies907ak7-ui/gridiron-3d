@@ -1725,12 +1725,12 @@ async function loadRoster(teamIndex){
   lineup[5]={name:startingTE.name,number:rosterPlayer?.number||'—',pos:'TE'};
  }
  lineup.forEach(player=>{player.ratings=findMaddenRatings(player,teamIndex)||fallbackRatings(player,teamIndex)});
- ROSTERS.set(teamIndex,lineup);return lineup;
+ const defenders=[],usedDefense=new Set();for(const pos of ['DL','DL','DL','DL','LB','LB','LB','CB','CB','S','S']){const eligible=players.filter(p=>!usedDefense.has(p.name)&&posGroup(p.pos)===pos).map(p=>({...p,ratings:findMaddenRatings(p,teamIndex)||fallbackRatings(p,teamIndex)})).sort((a,b)=>b.ratings.overall-a.ratings.overall);const p=eligible[0]||{name:'Roster spot',number:'—',pos,ratings:fallbackRatings({name:'Roster spot',pos},teamIndex)};usedDefense.add(p.name);defenders.push(p);}lineup.defense=defenders;ROSTERS.set(teamIndex,lineup);return lineup;
 }
 async function prepareRosters(){
  $('st').textContent='Loading player model and 2026 NFL rosters…';
  const [modelReady,results]=await Promise.all([PLAYER_MODEL_READY,Promise.allSettled(G.t.map(loadRoster))]);
- results.forEach((r,side)=>{G.lineups[side]=r.status==='fulfilled'?r.value:null});
+ G.defenseLineups=[null,null];results.forEach((r,side)=>{G.lineups[side]=r.status==='fulfilled'?r.value:null;G.defenseLineups[side]=r.status==='fulfilled'?r.value.defense:null});
  const failed=results.map((r,i)=>r.status==='rejected'?TM[G.t[i]][0]+': '+(r.reason?.message||'roster unavailable'):null).filter(Boolean);
  const qbLoaded=G.lineups.filter(lineup=>lineup?.[9]?.pos==='QB'&&lineup[9].name!=='Roster spot').length;
  const wrNote=DEPTH_WR_ERROR?' QB/WR/TE depth chart unavailable; using roster order. '+DEPTH_WR_ERROR:`Depth charts cached league-wide: QB1 ${DEPTH_QB_LOADED}/32, WR starters ${DEPTH_WR_LOADED}/32, TE1 ${DEPTH_TE_LOADED}/32.`;
@@ -2245,7 +2245,7 @@ function buildNFLVenue(team){
 function dress(){
  buildNFLVenue(G.t[0]);
  PL.forEach((p,i)=>{
-  const side=i<11?G.poss:1-G.poss,t=TM[G.t[side]],u=p.userData,player=G.lineups?.[side]?.[i%11];
+  const side=i<11?G.poss:1-G.poss,t=TM[G.t[side]],u=p.userData,player=fieldPlayer(i);
   u.jm.color.set(t[1]);u.hm.color.set(t[2]);u.pm.color.set(t[2]);
   u.jersey=player?.name==='Josh Allen'&&player?.pos==='QB'?'17':(/^\d{1,2}$/.test(String(player?.number))?String(player.number):'');drawNum(p,t[2]);paintPlayerModel(p,t);
   TAGS[i].textContent=player?('#'+player.number+' '+player.name+' · '+player.pos+' · OVR '+(player.ratings?.overall??'—')):'Roster not loaded';
@@ -2589,7 +2589,7 @@ const RB=TG.map((t,k)=>{const b=document.createElement('div');b.className='rb';b
 function fieldPlayer(index){
  if(!G||!G.lineups)return null;
  const side=index<11?G.poss:1-G.poss,slot=index<11?index:index-11;
- return G.lineups[side]?.[slot]||null;
+ return (index<11?G.lineups[side]:G.defenseLineups?.[side])?.[slot]||null;
 }
 function fieldRating(index,key,fallback=70){const player=fieldPlayer(index),value=Number(player?.ratings?.[key]);return Number.isFinite(value)?value:fallback}
 function playerIdentity(index){return {side:index<11?G.poss:1-G.poss,slot:index<11?index:index-11}}
@@ -2970,11 +2970,11 @@ function livePlay(po,pd){if(online&&ONLINE_SIDE!==G.poss)return netWatchPlay();r
     if(Math.abs(to.z)>25.2){B.th=null;return finish('inc')}
     const receiverSkill=(fieldRating(ri,'catch')*.32+fieldRating(ri,'catchTraffic')*.24+fieldRating(ri,'spectacularCatch')*.16+fieldRating(ri,'jump')*.10+fieldRating(ri,'awareness')*.10+fieldRating(ri,'agility')*.08);
     const defenderSkill=(fieldRating(di,'playRecognition')*.28+fieldRating(di,'awareness')*.24+fieldRating(di,'catch')*.14+fieldRating(di,'agility')*.10+fieldRating(di,'jump')*.10+fieldRating(di,'zoneCoverage')*.07+fieldRating(di,'manCoverage')*.07);
-    if(dd<=3.65&&dd+0.2<rd){
+    if(dd<=3.65&&dd<rd+1.25&&B.rand()<Math.max(.08,Math.min(.55,.22+(rd-dd)*.09+(defenderSkill-75)*.004))){catchBall(di,true)}else if(dd<=3.65&&dd+0.2<rd){
      const pickChance=Math.min(.94,Math.max(.08,.58+Math.max(0,rd-dd)*.075+(defenderSkill-75)*.0022-(receiverSkill-75)*.0012)*(B.onlineLive?1:(hOff?ai.pickScale:1)));
      if(B.rand()<pickChance){catchBall(di,true)}else{B.th=null;return finish('inc')}
-    }else if(rd<=4.6&&rd<=dd+1.15){
-     const catchChance=Math.min(.995,Math.max(.5,.91-rd*.035-(dd<3.8?.1:0)+(receiverSkill-75)*.0027-(defenderSkill-75)*.0012)*(B.onlineLive?1:(hOff?1:ai.catchScale)));
+    }else if(rd<=2.8&&rd<=dd+1.15){
+     const catchChance=Math.min(.88,Math.max(.18,.83-rd*.09-(dd<3.8?.25:0)+(receiverSkill-75)*.0027-(defenderSkill-75)*.0012)*(B.onlineLive?1:(hOff?1:ai.catchScale)));
      if(B.rand()<catchChance)catchBall(ri,false);else{B.th=null;return finish('inc')}
     }else if(dd<=4.1&&dd<rd+1.1&&B.rand()<Math.max(.08,Math.min(.7,.35+(defenderSkill-75)*.004))){catchBall(di,true)}
     else{B.th=null;return finish('inc')}
@@ -3069,7 +3069,7 @@ $('go').onclick=async()=>{wakeGameAudio();const md=$('md').value,h=+$('th').valu
   online.on('playFrame',m=>{const p=m.data;if(p&&Number.isInteger(p.n)&&p.frame)netFrames.set(p.n,p.frame);});
   online.on('playResult',m=>{const p=m.data;if(p&&Number.isInteger(p.n)&&p.r&&p.frame)netResults.set(p.n,p);});
   online.on('liveInput',m=>{
-   const packet=m.data;if(!packet||!Number.isInteger(packet.gameNo)||!Number.isInteger(packet.seq))return;
+   const packet=m.data;if(m.isMe||!packet||!Number.isInteger(packet.gameNo)||!Number.isInteger(packet.seq))return;
    const received={...packet,receivedAt:Date.now()};
    if(!REMOTE_LIVE_INPUT||received.gameNo>REMOTE_LIVE_INPUT.gameNo||(received.gameNo===REMOTE_LIVE_INPUT.gameNo&&received.seq>REMOTE_LIVE_INPUT.seq))REMOTE_LIVE_INPUT=received;
    if(packet.act||packet.dive||Number.isInteger(packet.throwTo)){
