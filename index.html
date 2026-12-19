@@ -902,6 +902,7 @@ body[data-stadium="night"] canvas{filter:saturate(1.18) brightness(.78) contrast
  const chip=document.querySelector('#menu .g3-season-chip'),readyText=chip.lastChild.textContent;
  chip.lastChild.textContent=' LOADING';
  card.style.display='none';
+ let bootError='';window.addEventListener('error',e=>{if(e.message)bootError=e.message;});
  document.addEventListener('DOMContentLoaded',()=>{
   const ready=!!window.THREE&&byId('th').options.length>0&&typeof window.mhOpen==='function';
   if(ready){
@@ -909,7 +910,7 @@ body[data-stadium="night"] canvas{filter:saturate(1.18) brightness(.78) contrast
    chip.lastChild.textContent=readyText;refreshMatch();
   }else{
    chip.lastChild.textContent=' OFFLINE';
-   loading.textContent='The 3D game couldn’t load. Check your connection and refresh to try again.';
+   loading.textContent='Game startup failed: '+(bootError||(!window.THREE?'3D library unavailable':!byId('th').options.length?'Team initialization failed':'Menu initialization failed'))+'. Refresh or report this message.';
   }
  },{once:true});
  const openSetup=()=>{if(setup)setup.hidden=false;};
@@ -949,7 +950,7 @@ body[data-stadium="night"] canvas{filter:saturate(1.18) brightness(.78) contrast
  window.addEventListener('load',()=>setTimeout(refreshMatch,250));setTimeout(refreshMatch,900);
 })();
 </script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script>if(!window.THREE)document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"><\/script>');</script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
