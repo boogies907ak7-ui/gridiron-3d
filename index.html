@@ -2201,11 +2201,13 @@ async function broadcastReplay(){const frames=broadcastFrames;broadcastFrames=nu
  const targetFov=flight?54:lv&&lv.scramble?52:53;C.fov+=(targetFov-C.fov)*.07;if(Math.abs(C.fov-targetFov)>.1)C.updateProjectionMatrix();
  look.lerp(flight?new THREE.Vector3((fx+flight.to.x)*.5,.75,(cz+flight.to.z)*.12):lv?new THREE.Vector3(fx+d*(lv.scramble?5.5:8),.65,cz*.12):new THREE.Vector3(fx+d*6,.55,0),.085);
  C.lookAt(look);limbs();const cI=G&&G.lv?G.lv.ctl:-1;ctlRing.visible=cI>=0;if(cI>=0)ctlRing.position.set(PL[cI].position.x,.08,PL[cI].position.z);
- TAGS.forEach((el,i)=>{const p=PL[i],v=new THREE.Vector3(p.position.x,2.9,p.position.z).project(C),visible=i==cI&&v.z<1&&v.z>-1&&Math.abs(v.x)<1.15&&Math.abs(v.y)<1.15;el.style.display=visible?'block':'none';if(visible){el.style.left=((v.x*.5+.5)*innerWidth)+'px';el.style.top=((-v.y*.5+.5)*innerHeight)+'px'}});broadcastCapture();R.render(S,C)
+ TAGS.forEach((el,i)=>{const p=PL[i],v=new THREE.Vector3(p.position.x,2.9,p.position.z).project(C),visible=i==cI&&v.z<1&&v.z>-1&&Math.abs(v.x)<1.15&&Math.abs(v.y)<1.15;el.style.display=visible?'block':'none';if(visible){el.style.left=((v.x*.5+.5)*innerWidth)+'px';el.style.top=((-v.y*.5+.5)*innerHeight)+'px'}});updateFans();broadcastCapture();R.render(S,C)
 })();
 const OF=[[.8,-4],[.8,-2],[.8,0],[.8,2],[.8,4],[.8,6.5],[.8,-14],[.8,14],[2.2,10],[9.5,0],[6.5,0]],DF=[[1,-3],[1,-1],[1,1],[1,3],[4.5,-4],[4.5,0],[4.5,4],[7,-13],[7,13],[11,-6],[11,6]];
 const NFL_VENUES=[["State Farm Stadium","retract",4],["Mercedes-Benz Stadium","petal",5],["M&T Bank Stadium","open",4],["Highmark Stadium","open",3],["Bank of America Stadium","open",4],["Soldier Field","columns",3],["Paycor Stadium","open",3],["Huntington Bank Field","open",4],["AT&T Stadium","arch",5],["Empower Field at Mile High","open",5],["Ford Field","dome",4],["Lambeau Field","open",5],["NRG Stadium","retract",4],["Lucas Oil Stadium","gable",4],["EverBank Stadium","open",3],["GEHA Field at Arrowhead Stadium","open",4],["Allegiant Stadium","dome",4],["SoFi Stadium","canopy",5],["SoFi Stadium","canopy",5],["Hard Rock Stadium","canopy",3],["U.S. Bank Stadium","gable",5],["Gillette Stadium","tower",3],["Caesars Superdome","dome",5],["MetLife Stadium","open",5],["MetLife Stadium","open",5],["Lincoln Financial Field","open",4],["Acrisure Stadium","open",3],["Levi's Stadium","open",3],["Lumen Field","arch",4],["Raymond James Stadium","ship",3],["Nissan Stadium","open",3],["Northwest Stadium","open",4]];
 let venueGroup=null,venueTeam=-1;
+let animatedFans=null;const fanDummy=new THREE.Object3D();
+function updateFans(){if(!animatedFans)return;const t=performance.now()/1000;for(let i=0;i<animatedFans.count;i++){const row=Math.floor(i/100)%8,side=i<800?-1:1;fanDummy.position.set((i%100-49.5)*1.35,5+row*1.45+Math.max(0,Math.sin(t*3+i*.73))*.28,side*(34+row*1.8));fanDummy.rotation.set(0,0,Math.sin(t*2+i)*.12);fanDummy.updateMatrix();animatedFans.setMatrixAt(i,fanDummy.matrix);}animatedFans.instanceMatrix.needsUpdate=true;}
 function buildNFLVenue(team){
  if(venueTeam===team)return;venueTeam=team;
  if(typeof midfieldRing!=='undefined')midfieldRing.visible=false;
@@ -2234,9 +2236,10 @@ function buildNFLVenue(team){
  if(roof==='columns')for(let x=-70;x<=70;x+=10)box(2,18,2,x,13,side*49,0xe0d8c7);
  }
  if(['dome','petal','gable','retract'].includes(roof))box(145,1.2,roof==='retract'?65:90,0,36,0,0xb9c6d1);
- if(roof==='arch')for(const z of [-42,42]){const a=new THREE.Mesh(new THREE.TorusGeometry(76,1.1,8,48,Math.PI),new THREE.MeshLambertMaterial({color:0xd5dce2}));a.position.set(0,-35,z);venueGroup.add(a)}
+ if(roof==='arch')for(const z of [-42,42]){const a=new THREE.Mesh(new THREE.TorusGeometry(76,1.1,8,48,Math.PI),new THREE.MeshLambertMaterial({color:0xd5dce2}));a.position.set(0,5,z);venueGroup.add(a)}
  if(roof==='tower')box(8,34,8,78,17,-30,0xe3e4e5);
  if(roof==='ship'){box(20,4,7,70,9,0,0x75492c);box(.6,13,.6,70,16,0,0xeee0c0);box(8,6,.25,70,20,0,0xe7d8b6)}
+ animatedFans=new THREE.InstancedMesh(new THREE.CylinderGeometry(.23,.34,.85,5),new THREE.MeshLambertMaterial({color:0xffffff}),1600);animatedFans.instanceMatrix.setUsage(THREE.DynamicDrawUsage);animatedFans.frustumCulled=false;for(let i=0;i<1600;i++)animatedFans.setColorAt(i,new THREE.Color(i%3===0?color:i%3===1?0xd9d9d9:0x334155));venueGroup.add(animatedFans);updateFans();
  const label=document.getElementById('nflVenueLabel');if(label)label.textContent=name;
 }
 function dress(){
@@ -3473,7 +3476,7 @@ function mhFeatureRival(team){const arr=MH_FEATURE_RIVALS[team]||[];return arr[0
 function mhFeatureStatScore(s){return (s.passYards||0)*.04+(s.rushYards||0)*.09+(s.recYards||0)*.08+(s.passTD||0)*8+(s.rushTD||0)*8+(s.recTD||0)*8-(s.turnovers||0)*5+(s.sacks||0)*4}
 function mhFeatureStatRows(){return Object.values(MH.playerStats||{}).sort((a,b)=>mhFeatureStatScore(b)-mhFeatureStatScore(a))}
 function mhFeatureContractRows(team){return (MH.contracts?.[team]||[])}
-function mhExtraModesHTML(){return `<div class="mh-card"><h3>GAME MODES 2.0</h3><p class="mh-muted">Local practice, situational challenges and quick games.</p><div class="mh-form"><label>Home team<select id="mhModeHome">${TM.map((t,i)=>`<option value="${i}">${mhEsc(t[0])}</option>`).join('')}</select></label><label>Away team<select id="mhModeAway">${TM.map((t,i)=>`<option value="${i}" ${i===1?'selected':''}>${mhEsc(t[0])}</option>`).join('')}</select></label></div><div class="mh-actions"><button class="mh-action" data-extra-mode="practice">Practice offense</button><button class="mh-action" data-extra-mode="comeback">NFL Moments · Comeback</button><button class="mh-action" data-extra-mode="goal">NFL Moments · Goal line</button><button class="mh-action" data-extra-mode="quick">Quick game · 3 minute quarters</button></div></div>`;}
+function mhExtraModesHTML(){return `<div class="mh-card"><h3>GAME MODES 2.0</h3><p class="mh-muted">Local practice, situational challenges and quick games.</p><div class="mh-form"><label>Home team<select id="mhModeHome">${TM.map((t,i)=>`<option value="${i}">${mhEsc(t[0])}</option>`).join('')}</select></label><label>Away team<select id="mhModeAway">${TM.map((t,i)=>`<option value="${i}" ${i===1?'selected':''}>${mhEsc(t[0])}</option>`).join('')}</select></label></div><div class="mh-actions"><button class="mh-action" data-extra-mode="practice">Practice offense</button><button class="mh-action" data-extra-mode="comeback">NFL Moments · Comeback</button><button class="mh-action" data-extra-mode="goal">NFL Moments · Goal line</button><button class="mh-action" data-extra-mode="quick">Quick game · 3 minute quarters</button><button class="mh-action" data-extra-mode="fantasy">Fantasy draft · Auto draft league</button></div></div>`;}
 function mhFeaturesHTML(){
  const team=MH.franchise?.team??7,stats=mhFeatureStatRows(),cards=(MH.cards||[]).slice().reverse(),contracts=mhFeatureContractRows(team),cap=255,used=contracts.reduce((n,c)=>n+(Number(c.salary)||0),0),inj=MH.careerInjuries||[];
  const custom=MH.customTeam||MH_FEATURE_DEFAULTS.customTeam;
@@ -3562,6 +3565,7 @@ const mhFeatureOriginalApplyLoadout=mhApplyGameLoadout;
 mhApplyGameLoadout=async function(){
  await mhFeatureOriginalApplyLoadout();
  if(!G?.lineups)return;
+ if(MH_PENDING_GAME?.kind==='fantasy'&&MH.fantasyDraft){for(let s=0;s<2;s++){const pool=MH.fantasyDraft[G.t[s]]||[],used=new Set();G.lineups[s]=G.lineups[s].map(old=>{const p=pool.find(x=>!used.has(x)&&posGroup(x.pos)===posGroup(old.pos));if(!p)return old;used.add(p);return mhClone(p);});}}
  for(let side=0;side<2;side++){
   const team=G.t[side],line=G.lineups[side]||[];
   for(const p of line){const key=team+'|'+String(p?.name||'').toLowerCase(),boost=MH.trainingBoosts?.[key];if(boost?.attributes&&p){p.ratings={...(p.ratings||{})};for(const [a,v] of Object.entries(boost.attributes))p.ratings[a]=Math.min(99,(Number(p.ratings[a])||70)+Number(v));}}
@@ -3601,7 +3605,7 @@ $('mhContent').addEventListener('click',async e=>{
   else if(b.id==='mhFtAwardMvp')mhFeatureAwardMvp();
   else if(b.id==='mhFtSignContract')mhFeatureSignContract();
   else if(b.dataset.mhReleaseContract!==undefined)mhFeatureReleaseContract(Number(b.dataset.mhReleaseContract));
-  else if(b.dataset.extraMode){const h=+$('mhModeHome').value,a=+$('mhModeAway').value;if(h===a){mhStatus('Choose different teams.');return}mhStartGame(b.dataset.extraMode,h,a,{team:h});}
+  else if(b.dataset.extraMode){const h=+$('mhModeHome').value,a=+$('mhModeAway').value;if(h===a){mhStatus('Choose different teams.');return}if(b.dataset.extraMode==='fantasy'){mhStatus('Drafting league rosters…');await mhEnsureLeagueRosters();const pool=Array.from(MH_LEAGUE_ROSTERS.values()).flat();const draft=Array.from({length:32},()=>[]);const groups=new Map();for(const p of pool){const k=posGroup(p.pos);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(p);}for(const list of groups.values()){list.sort((a,b)=>mhPlayerOvr(b)-mhPlayerOvr(a));list.forEach((p,i)=>draft[Math.floor(i/32)%2?31-i%32:i%32].push(p));}MH.fantasyDraft=draft;mhSave();}mhStartGame(b.dataset.extraMode,h,a,{team:h});}
   else if(b.id==='mhFtPreviewHalftime')mhShowHalftime();
   else if(b.id==='mhFtApplyBroadcast')mhFeatureApplyBroadcast();
   else if(b.id==='mhFtStartLegends')mhFeatureStartLegends();
