@@ -1222,8 +1222,8 @@ function speakCommentaryLines(lines){
   const sameVoice=!!(pbpVoice&&analystVoice&&pbpVoice.voiceURI===analystVoice.voiceURI);
   const queue=lines.filter(Boolean).map((text,index)=>({
    text,index,voice:index===0?pbpVoice:analystVoice,
-   rate:index===0?style.pbpRate:style.analystRate,
-   pitch:index===0?style.pbpPitch:(sameVoice?Math.max(.55,style.analystPitch-.08):style.analystPitch),
+   rate:index===0?Math.min(1.35,style.pbpRate*((/everything is on the line|touchdown|picked off/i.test(text))?1.16:1)):style.analystRate,
+   pitch:index===0?Math.min(1.6,style.pbpPitch*((/everything is on the line|touchdown|picked off/i.test(text))?1.14:1)):(sameVoice?Math.max(.55,style.analystPitch-.08):style.analystPitch),
    volume:style.volume
   }));
   const sayNext=()=>{
@@ -1243,8 +1243,9 @@ function commentaryLine(text){
  const mode=$('commentaryMode')?.value||'duo';if(mode==='off')return;
  const style=$('commentaryStyle')?.value||'network';
  const kind=eventKind(text);
- const pbp=commentaryLineFor('pbp',style,kind,String(text));
- const analyst=commentaryLineFor('analyst',style,kind,'The teams will adjust before the next snap.');
+ const clutch=typeof G!=='undefined'&&G&&G.q===4&&G.clockSeconds<=120&&Math.abs(G.sc[0]-G.sc[1])<=8;
+ const pbp=(clutch?'Everything is on the line! ':'')+String(text);
+ const analyst=clutch?'Every yard and every second matters now.':commentaryLineFor('analyst',style,kind,'The teams will adjust before the next snap.');
  const box=$('commentaryBox');
  if(box){
   box.textContent=mode==='duo'?`PLAY-BY-PLAY  ${pbp}\nANALYST  ${analyst}`:pbp;
@@ -1260,19 +1261,20 @@ function testCommentaryTeam(){
  if(mode==='off'||mode==='text')$('commentaryMode').value='duo';
  commentaryLine('The quarterback drops back, fires down the sideline, and the receiver makes the catch!');
 }
-function playByPlayResult(result,message){
+function playByPlayResult(result,message,offenseSide){
+ const lineup=G.lineups?.[offenseSide]||[],qb=lineup[9]?.name||'The quarterback',runner=lineup[10]?.name||'The runner',receiver=lineup[TG[result?.t]?.i]?.name||'The receiver';
  if(message?.startsWith('TOUCHDOWN!'))return;
- if(/FIRST DOWN/i.test(message||'')){commentaryLine('Moving the chains! That is a first down.');playSfx('firstDown');return}
+ if(/FIRST DOWN/i.test(message||'')){commentaryLine((result?.k==='run'?runner:result?.k==='pass'?receiver:'The offense')+' moves the chains! First down!');playSfx('firstDown');return}
  if(result?.k==='fg'){commentaryLine(result.ok?'The kick is up, and it is good! Three points on the board.':'The field goal attempt is no good.');playSfx(result.ok?'firstDown':'whistle');return}
  if(result?.k==='punt'){commentaryLine('The punt is away. The defense gets the stop and takes over.');playSfx('kick');return}
  if(result?.int){if(!result.liveAction)commentaryLine('Picked off! The defense comes away with the football.');return}
  if(result?.to){commentaryLine('Turnover! The defense comes away with the football.');playSfx('whistle');return}
- if(result?.sack){commentaryLine('The pocket collapses. The quarterback is brought down for a sack!');playSfx('tackle');return}
- if(result?.inc){commentaryLine('Incomplete! The pass falls harmlessly to the turf.');playSfx('whistle');return}
- if(result?.comp){if(!result.liveAction)commentaryLine('The pass is complete. The receiver turns upfield!');return}
+ if(result?.sack){commentaryLine('The pocket collapses! '+qb+' is sacked!');playSfx('tackle');return}
+ if(result?.inc){commentaryLine(qb+' fires, but the pass is incomplete!');playSfx('whistle');return}
+ if(result?.comp){if(!result.liveAction)commentaryLine(qb+' connects with '+receiver+'!');return}
  if(result?.k==='run'){
-  if(/FIRST DOWN/i.test(message||'')){commentaryLine('Moving the chains! That is a first down.');playSfx('firstDown')}
-  else if(result.y>0)commentaryLine(`The runner is stopped after a gain of ${result.y} yards.`);
+  if(/FIRST DOWN/i.test(message||'')){commentaryLine((result?.k==='run'?runner:result?.k==='pass'?receiver:'The offense')+' moves the chains! First down!');playSfx('firstDown')}
+  else if(result.y>0)commentaryLine(`${runner} picks up ${result.y} yards.`);
   else commentaryLine(result.y<0?`The runner is dropped for a loss of ${Math.abs(result.y)} yards.`:'Nowhere to go. The defense holds.');
  }
 }
@@ -1921,7 +1923,7 @@ for(let i=0;i<22;i++){const g=new THREE.Group(),rig=new THREE.Group(),jm=mat(0xf
  arms=[-.68,.68].map(x=>{const p=new THREE.Group();p.position.set(x,1.7,0);rig.add(p);M(GA,jm,0,-.38,0,p);M(GH,SK[i%3],0,-.82,0,p);return p});
  M(GT,jm,0,1.32,0);M(GP,jm,0,1.7,0);M(GHd,hm,0,2.05,0);M(GF,SK[i%3],0,1.99,.22);M(GM,MK,0,1.95,.37);M(GM,MK,0,2.07,.37);M(GS,SH,0,.03,0);M(GN,nmat,0,1.35,.26);M(GN,nmat,0,1.35,-.26).rotation.y=Math.PI;
  g.userData={jm,pm,hm,cv,tx,legs,arms,rig,n:NUM[i],last:new THREE.Vector3(),ph:0,sw:0,catchPose:0,jump:0,modelMotion:null,modelArms:[],modelLegs:[],modelKnees:[]};g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});S.add(g);PL.push(g)}
-const ENABLE_IMPORTED_PLAYER_MODEL=false; // Restore the original built-in 3D player look.
+const ENABLE_IMPORTED_PLAYER_MODEL=true; // Restore the original built-in 3D player look.
 const PLAYER_MODEL_READY=(async()=>{
  try{
   if(!ENABLE_IMPORTED_PLAYER_MODEL)return false;
@@ -2374,9 +2376,9 @@ function gameClockCost(result){
  if(result.k==='pass'&&result.sack)return 25;
  if(result.k==='pass'&&result.int)return 20;
  if(result.k==='pass'&&result.inc)return 5;
- if(result.k==='pass'&&result.comp)return 28;
+ if(result.k==='pass'&&result.comp)return G.q===4&&G.clockSeconds<=120?12:28;
  if(result.to)return 22;
- if(result.k==='run')return 35;
+ if(result.k==='run')return G.q===4&&G.clockSeconds<=120?18:35;
  return 20;
 }
 async function advanceGameClock(result){
@@ -2967,7 +2969,7 @@ async function game(){while(G.q<=4){const n=++G.n,o=G.poss,d=1-o;hud();$('msg').
   if(soloCpuOffense)r=await simulateCpuOffensivePlay();
   else if(LIVE&&po<4)r=await livePlay(po,pd);
   else{r=R0();await anim(r)}
-  const mhPrePlay={poss:G.poss,pos:G.pos,down:G.down,ytg:G.ytg,q:G.q,clockSeconds:G.clockSeconds,seed:G.seed,teams:G.t.slice()};mhApplyWeatherToResult(r);const scoringSide=G.poss;const m=apply(r);mhRecordPlay(r,m,mhPrePlay,scoringSide);$('msg').textContent=m;hud();playByPlayResult(r,m);if(G.playerStamina)for(const side of G.playerStamina)for(let i=0;i<side.length;i++)side[i]=Math.min(100,side[i]+5.5);const periodMessage=await advanceGameClock(r);if(periodMessage){$('msg').textContent=m+periodMessage;hud();if(periodMessage.includes('HALFTIME'))mhShowHalftime()}
+  const mhPrePlay={poss:G.poss,pos:G.pos,down:G.down,ytg:G.ytg,q:G.q,clockSeconds:G.clockSeconds,seed:G.seed,teams:G.t.slice()};mhApplyWeatherToResult(r);const scoringSide=G.poss;const m=apply(r);mhRecordPlay(r,m,mhPrePlay,scoringSide);$('msg').textContent=m;hud();playByPlayResult(r,m,scoringSide);if(G.playerStamina)for(const side of G.playerStamina)for(let i=0;i<side.length;i++)side[i]=Math.min(100,side[i]+5.5);const periodMessage=await advanceGameClock(r);if(periodMessage){$('msg').textContent=m+periodMessage;hud();if(periodMessage.includes('HALFTIME'))mhShowHalftime()}
   const kickoffAfterScore=m.startsWith('TOUCHDOWN!')||(r.k==='fg'&&r.ok);
   if(m.startsWith('TOUCHDOWN!')){
    const scorer=Number.isInteger(r.scorer)?r.scorer:(r.k==='pass'?(TG[r.t]?.i??6):10);
@@ -3316,7 +3318,7 @@ function mhStartFranchisePlayoff(){const f=MH.franchise,po=f?.playoff;if(!f||!po
 function mhLevelCareer(){const c=MH.career;if(!c)return;while(c.xp>=100+(c.level-1)*75){c.xp-=100+(c.level-1)*75;c.level++;c.overall=Math.min(99,c.overall+1);for(const k of Object.keys(c.attributes))c.attributes[k]=Math.min(99,c.attributes[k]+1)}}
 function mhCreateCareer(name,pos,team,num){if(!name.trim())return;const base=pos==='QB'?66:pos==='WR'?65:pos==='RB'?65:64;MH.career={name:name.trim().slice(0,28),pos,team,number:String(num||'00'),age:21,level:1,xp:0,overall:base,games:0,stats:{games:0,plays:0,passYards:0,passTD:0,rushYards:0,receptions:0,turnovers:0},attributes:{speed:78,acceleration:78,agility:76,awareness:72,carrying:75,catch:75,throwPower:75,throwShort:75,throwMedium:73,throwDeep:70,breakTackle:72},upgrades:{}};mhSave();mhStatus('Career player created. Start a game to earn XP.');mhRender()}
 function mhTrain(attr){const c=MH.career;if(!c)return;if(c.xp<40){mhStatus('You need 40 XP for a training session.');return}c.xp-=40;c.attributes[attr]=Math.min(99,(c.attributes[attr]||70)+2);c.overall=Math.min(99,c.overall+1);c.upgrades[attr]=(c.upgrades[attr]||0)+2;mhSave();mhRender();mhStatus(attr+' training complete. +2 attribute points.')}
-function mhApplyCareerStats(r){const c=MH.career;if(!c)return;c.stats.plays++;if(r.k==='pass'){c.stats.passYards+=r.comp?Math.max(0,Math.round(r.air||0)):0;if(r.comp)c.stats.receptions++;if(r.to)c.stats.turnovers++;if(r._td)c.stats.passTD++}if(r.k==='run'){c.stats.rushYards+=Math.max(0,r.y||0);if(r.to)c.stats.turnovers++}c.xp+=r.td?35:r.comp?14:r.k==='run'?10:4;mhLevelCareer();}
+function mhApplyCareerStats(r){const c=MH.career;if(!c)return;c.stats.plays++;if(r.k==='pass'){c.stats.passYards+=r.comp?Math.max(0,Math.round(r.air||0)):0;if(r.comp)c.stats.receptions++;if(r.to)c.stats.turnovers++;if(r._td&&r.comp)c.stats.passTD++}if(r.k==='run'){c.stats.rushYards+=Math.max(0,r.y||0);if(r.to)c.stats.turnovers++}c.xp+=r._td?35:r.comp?14:r.k==='run'?10:4;mhLevelCareer();}
 function mhCareerSlot(pos){return ({QB:9,RB:10,WR:6,TE:5})[pos]??9}
 function mhInjuryFactor(player){if(!player||!MH.franchise)return 1;const injured=MH.franchise.injuries.some(x=>x.name===player.name&&x.weeks>0);return injured?.72:1}
 function mhMaybeInjury(r,offenseSide){const f=MH.franchise;if(!f||!MH_PENDING_GAME||MH_PENDING_GAME.kind!=='franchise'||!['run','pass'].includes(r.k)||Math.random()>.004)return;const slot=r.k==='run'?10:9,player=G.lineups?.[offenseSide]?.[slot];if(offenseSide!==0||!player||f.injuries.some(x=>x.name===player.name))return;const weeks=1+Math.floor(Math.random()*4),type=weeks===1?'Minor ankle sprain':weeks===2?'Shoulder strain':weeks===3?'Hamstring injury':'Knee injury';f.injuries.push({name:player.name,number:player.number,pos:player.pos,team:MH_PENDING_GAME.team,weeks,type,date:new Date().toISOString()});mhStatus(player.name+' left the game with a '+type.toLowerCase()+'.');}
