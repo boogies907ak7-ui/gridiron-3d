@@ -2569,6 +2569,14 @@ async function ask(slot,kind){const ty=slotT[slot];
  if(kind=='O'&&(v==2||v==3)&&!LIVE)v+=10*await choose('Throw it to…',TG.map(t=>t.n));
  if(online){box[k]=v;online.emit('pick',{k,v});}return v}
 const inp={sp:0,jx:0,jy:0},kd={};let js=null;
+let padPrevious=[],padMenuIndex=0,padLast=null;
+function pollController(){const pad=Array.from(navigator.getGamepads?.()||[]).find(p=>p&&p.connected);if(!pad){if(padLast){inp.jx=inp.jy=0;kd.ShiftRight=0;padPrevious=[];padLast=null;}return}padLast=pad;const pressed=i=>!!pad.buttons[i]?.pressed,edge=i=>pressed(i)&&!padPrevious[i],axis=v=>Math.abs(v||0)<.16?0:Math.sign(v)*(Math.abs(v)-.16)/.84;
+const B=G?.lv;inp.jx=axis(pad.axes[0]);inp.jy=-axis(pad.axes[1]);kd.ShiftRight=pressed(7)?1:0;
+if(key){const buttons=Array.from(document.querySelectorAll('#panel .bs button'));if(buttons.length){if(edge(12)||edge(14))padMenuIndex=(padMenuIndex+buttons.length-1)%buttons.length;if(edge(13)||edge(15))padMenuIndex=(padMenuIndex+1)%buttons.length;padMenuIndex%=buttons.length;buttons.forEach((b,i)=>b.style.outline=i===padMenuIndex?'3px solid #ffd34e':'');if(edge(0)){key(padMenuIndex);padMenuIndex=0;}}}
+else if(B){const defense=online&&ONLINE_SIDE!==G.poss;if(defense){if(edge(0)||edge(2))B.act=1;if(edge(1))B.dive=1;if(edge(4)||edge(5)){B.padDef=(B.padDef??0)+(edge(5)?1:4);B.padDef%=5;B.throwTo(B.padDef);}}else{[0,1,2,3,4].forEach((button,i)=>{if(edge(button))B.throwTo(i)});if(edge(5))B.act=1;if(edge(6))B.dive=1;}}
+padPrevious=pad.buttons.map(b=>b.pressed);}
+function controllerLoop(){try{pollController()}catch(e){console.warn('Controller input',e)}requestAnimationFrame(controllerLoop)}requestAnimationFrame(controllerLoop);
+
 addEventListener('keydown',e=>{kd[e.code]=1;const B=G&&G.lv,tag=document.activeElement?.tagName;if(B&&!e.repeat&&!['INPUT','SELECT','TEXTAREA'].includes(tag)){if(e.key>='1'&&e.key<='5'){e.preventDefault();B.throwTo(Number(e.key)-1)}if(e.code==='Space'){e.preventDefault();B.act=1}if(e.code==='KeyE'){e.preventDefault();B.dive=1}if(!B.onlineLive&&['KeyQ','KeyF'].includes(e.code)){e.preventDefault();B.skillMove=e.code==='KeyQ'?'spin':'stiffArm';B.act=1}}});
 addEventListener('keyup',e=>kd[e.code]=0);
 addEventListener('pointerdown',e=>{if(G&&G.lv&&!e.target.closest('button'))js={x:e.clientX,y:e.clientY}});
