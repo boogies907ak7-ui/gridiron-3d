@@ -2569,11 +2569,14 @@ async function ask(slot,kind){const ty=slotT[slot];
  if(kind=='O'&&(v==2||v==3)&&!LIVE)v+=10*await choose('Throw it to…',TG.map(t=>t.n));
  if(online){box[k]=v;online.emit('pick',{k,v});}return v}
 const inp={sp:0,jx:0,jy:0},kd={};let js=null;
-let padPrevious=[],padMenuIndex=0,padLast=null;
+let padPrevious=[],padMenuIndex=0,padLast=null,padStickHeld=false;
 function pollController(){const pad=Array.from(navigator.getGamepads?.()||[]).find(p=>p&&p.connected);if(!pad){if(padLast){inp.jx=inp.jy=0;kd.ShiftRight=0;padPrevious=[];padLast=null;}return}padLast=pad;const pressed=i=>!!pad.buttons[i]?.pressed,edge=i=>pressed(i)&&!padPrevious[i],axis=v=>Math.abs(v||0)<.16?0:Math.sign(v)*(Math.abs(v)-.16)/.84;
 const B=G?.lv;inp.jx=axis(pad.axes[0]);inp.jy=-axis(pad.axes[1]);kd.ShiftRight=pressed(7)?1:0;
 if(key){const buttons=Array.from(document.querySelectorAll('#panel .bs button'));if(buttons.length){if(edge(12)||edge(14))padMenuIndex=(padMenuIndex+buttons.length-1)%buttons.length;if(edge(13)||edge(15))padMenuIndex=(padMenuIndex+1)%buttons.length;padMenuIndex%=buttons.length;buttons.forEach((b,i)=>b.style.outline=i===padMenuIndex?'3px solid #ffd34e':'');if(edge(0)){key(padMenuIndex);padMenuIndex=0;}}}
-else if(B){const defense=online&&ONLINE_SIDE!==G.poss;if(defense){if(edge(0)||edge(2))B.act=1;if(edge(1))B.dive=1;if(edge(4)||edge(5)){B.padDef=(B.padDef??0)+(edge(5)?1:4);B.padDef%=5;B.throwTo(B.padDef);}}else{[0,1,2,3,4].forEach((button,i)=>{if(edge(button))B.throwTo(i)});if(edge(5))B.act=1;if(edge(6))B.dive=1;}}
+else if(B){const defense=online&&ONLINE_SIDE!==G.poss;const rx=pad.axes[2]||0,ry=pad.axes[3]||0,stick=Math.hypot(rx,ry)>.65, flick=stick&&!padStickHeld;padStickHeld=stick;
+if(defense){if(edge(0)||edge(2)||flick)B.act=1;if(edge(1)){B.padDef=((B.padDef??0)+1)%5;B.throwTo(B.padDef);}}
+else if(B.car===9&&!B.scramble&&!B.padRun&&!B.th){[0,1,2,3,5].forEach((button,i)=>{if(edge(button))B.throwTo(i)});}
+else if(!B.th){if(edge(0)){B.skillMove='stiffArm';B.act=1;}if(edge(1)){B.skillMove='spin';B.act=1;}if(edge(2))B.dive=1;if(flick){B.skillMove=Math.abs(rx)>Math.abs(ry)?'juke':ry<0?'trucking':'juke';B.act=1;}}}
 padPrevious=pad.buttons.map(b=>b.pressed);}
 function controllerLoop(){try{pollController()}catch(e){console.warn('Controller input',e)}requestAnimationFrame(controllerLoop)}requestAnimationFrame(controllerLoop);
 
@@ -2627,7 +2630,7 @@ function netWatchPlay(){const n=G.n;$('panel').textContent='Defense: WASD / arro
 function livePlay(po,pd){if(online&&ONLINE_SIDE!==G.poss)return netWatchPlay();return new Promise(res=>{
  const d=dir(),los=wx(G.pos),rt=TM[G.t[G.poss]][3]-TM[G.t[1-G.poss]][4],hOff=slotT[G.poss]=='human',run=po<2,ai=aiProfile(),blockSeconds=5.0,P=i=>PL[i].position,pp=PL.map(p=>p.position.clone()),
   B=G.lv={car:9,th:null,ph:'live',act:0,cool:{},vel:[],t:0,pass:0,cx:0,k:0,scramble:false,staminaNow:null,qbStart:P(9).clone(),intReturning:false,intPlayer:-1,intStart:null,intStartProgress:0,intReturnY:0,intElapsed:0,blockerMap:{},defenderBlock:{},blockPairs:{},blockUntil:{},userRusher:-1,onlineLive:ONLINE_SIDE!==null&&!!online,netSeq:0,lastNetSend:0,pendingNetAct:false,pendingNetDive:false,pendingThrow:null,remoteSeqSeen:-1,diveState:null,diveCooldown:0,dive:0,rand:mb((G.seed+G.n*977+0x51f15e)|0),frameErrors:0};
- B.snapping=true;B.queuedThrow=-1;B.queuedThrowRemote=false;B.snapElapsed=0;B.snapFrom=new THREE.Vector3(los,.52,0);B.snapTo=new THREE.Vector3(P(9).x+d*.34,1.55,P(9).z+.12);B.catchReadyReceiver=-1;B.catchReadyDefender=-1;ball.position.copy(B.snapFrom);
+ B.padRun=run;B.snapping=true;B.queuedThrow=-1;B.queuedThrowRemote=false;B.snapElapsed=0;B.snapFrom=new THREE.Vector3(los,.52,0);B.snapTo=new THREE.Vector3(P(9).x+d*.34,1.55,P(9).z+.12);B.catchReadyReceiver=-1;B.catchReadyDefender=-1;ball.position.copy(B.snapFrom);
  playSfx('snap');commentaryLine('The offense is set. The ball is snapped!');
  footballPose(2,'snap',.56,-1);footballPose(9,'receiveSnap',.56,1);
  if(run){footballPose(9,'handoff',.62,1);footballPose(10,'secureBall',.62,1)}
