@@ -2202,9 +2202,23 @@ const NFL_VENUES=[["State Farm Stadium","retract",4],["Mercedes-Benz Stadium","p
 let venueGroup=null,venueTeam=-1;
 function buildNFLVenue(team){
  if(venueTeam===team)return;venueTeam=team;
+ if(typeof midfieldRing!=='undefined')midfieldRing.visible=false;
  if(venueGroup){S.remove(venueGroup);venueGroup.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material?.map)o.material.map.dispose();if(o.material)o.material.dispose()})}
  venueGroup=new THREE.Group();S.add(venueGroup);
  const [name,roof,tiers]=NFL_VENUES[team],color=TM[team][1];
+ const code=({JAX:'jac',WAS:'wsh',LA:'lar'}[NFLVERSE_CODES[team]]||NFLVERSE_CODES[team].toLowerCase());
+ const logoGroup=venueGroup;
+ new THREE.TextureLoader().setCrossOrigin('anonymous').load('https://a.espncdn.com/i/teamlogos/nfl/500/'+code+'.png',tex=>{
+ if(venueGroup!==logoGroup){tex.dispose();return;}
+ tex.encoding=THREE.sRGBEncoding;tex.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy());
+ const logo=new THREE.Mesh(new THREE.PlaneGeometry(19,19),new THREE.MeshBasicMaterial({map:tex,transparent:true,alphaTest:.08,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}));
+ logo.rotation.x=-Math.PI/2;logo.position.set(0,.085,0);logoGroup.add(logo);
+ },undefined,()=>console.warn('Midfield logo unavailable',code));
+ for(const side of [-1,1]){
+ const cv=document.createElement('canvas');cv.width=2048;cv.height=256;const ctx=cv.getContext('2d');ctx.fillStyle='#ffffff';ctx.font='900 150px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(TM[team][0].toUpperCase(),1024,128,1950);
+ const tex=new THREE.CanvasTexture(cv);tex.encoding=THREE.sRGBEncoding;const word=new THREE.Mesh(new THREE.PlaneGeometry(48,7),new THREE.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false}));word.rotation.x=-Math.PI/2;word.rotation.z=side*Math.PI/2;word.position.set(side*55,.085,0);venueGroup.add(word);
+ }
+
  const box=(w,h,d,x,y,z,col,rx=0,rz=0)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshLambertMaterial({color:col}));m.position.set(x,y,z);m.rotation.set(rx,0,rz);venueGroup.add(m);return m};
  for(const side of [-1,1]){
  for(let t=0;t<tiers;t++){box(150,2.6,4.4,0,5+t*4,side*(33+t*5),t%2?0x59636d:color);box(150,.65,.6,0,6.6+t*4,side*(31+t*5),0xd0d4d9);box(4.4,2.6,100,side*(67+t*4),5+t*4,0,color)}
