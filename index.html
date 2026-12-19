@@ -1999,7 +1999,7 @@ function paintPlayerModel(player,team){
 const TAGS=PL.map(()=>{const el=document.createElement('div');el.className='player-tag';document.body.append(el);return el});
 const ctlRing=add(new THREE.RingGeometry(.9,1.15,32).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0xffffff,side:THREE.DoubleSide}),0,.08,0);ctlRing.visible=false;
 
-function drawNum(p,col){const u=p.userData,c=u.cv.getContext('2d');c.clearRect(0,0,64,64);c.font='bold 46px system-ui';c.textAlign='center';c.fillStyle=col;c.fillText(u.jersey||u.n,32,48);u.tx.needsUpdate=true}
+function drawNum(p,col){const u=p.userData,c=u.cv.getContext('2d');c.clearRect(0,0,64,64);c.font='bold 46px system-ui';c.textAlign='center';c.fillStyle=col;c.fillText(u.jersey??u.n,32,48);u.tx.needsUpdate=true}
 // Timed football-specific poses layered over the running gait. These animate the
 // original 3D rigs without requiring an external animation pack or changing models.
 function footballPose(index,name,duration=.58,side=1){
@@ -2245,9 +2245,9 @@ function buildNFLVenue(team){
 function dress(){
  buildNFLVenue(G.t[0]);
  PL.forEach((p,i)=>{
-  const side=i<11?G.poss:1-G.poss,t=TM[G.t[side]],u=p.userData,player=G.lineups?.[side]?.[i];
+  const side=i<11?G.poss:1-G.poss,t=TM[G.t[side]],u=p.userData,player=G.lineups?.[side]?.[i%11];
   u.jm.color.set(t[1]);u.hm.color.set(t[2]);u.pm.color.set(t[2]);
-  u.jersey=player?.number||String(NUM[i]);drawNum(p,t[2]);paintPlayerModel(p,t);
+  u.jersey=player?.name==='Josh Allen'&&player?.pos==='QB'?'17':(/^\d{1,2}$/.test(String(player?.number))?String(player.number):'');drawNum(p,t[2]);paintPlayerModel(p,t);
   TAGS[i].textContent=player?('#'+player.number+' '+player.name+' · '+player.pos+' · OVR '+(player.ratings?.overall??'—')):'Roster not loaded';
  });
  ez[0].material.color.set(TM[G.t[0]][1]);ez[1].material.color.set(TM[G.t[1]][1]);
@@ -2790,7 +2790,7 @@ function livePlay(po,pd){if(online&&ONLINE_SIDE!==G.poss)return netWatchPlay();r
    else if(t<.80)u.diveLift=.98;
    else{const a=(t-.80)/.20;u.diveLift=.98*(1-a*a*(3-2*a));}
    u.last.copy(pos);
-   if(t>=1){u.diveLift=0;u.liveVx=0;u.liveVz=0;footballPose(dive.player,'diveLand',.72,dive.vz>=0?1:-1);B.diveState=null;B.diveCooldown=1.0}
+   if(t>=1){u.diveLift=0;u.liveVx=0;u.liveVz=0;footballPose(dive.player,'diveLand',.72,dive.vz>=0?1:-1);B.diveState=null;B.diveCooldown=1.0;return finish(pos.x*d>=50?'td':'tk')}
   }
 
   // During a pick return, the defender secures the ball and runs back while the offense chases.
@@ -2912,7 +2912,7 @@ function livePlay(po,pd){if(online&&ONLINE_SIDE!==G.poss)return netWatchPlay();r
      let vx=d,vz=lateral,mag=Math.hypot(vx,vz);vx/=mag;vz/=mag;
      u.liveVx=0;u.liveVz=0;u.diveLift=0;
      const speed=fieldRating(index,'speed'),trucking=fieldRating(index,'trucking'),breakTackle=fieldRating(index,'breakTackle');
-     const distance=Math.max(4.8,Math.min(7.4,5.75+(speed-70)*.020+(trucking-70)*.018+(breakTackle-70)*.020));
+     const distance=Math.max(1.2,Math.min(2.5,1.8+(speed-70)*.008+(trucking-70)*.006+(breakTackle-70)*.006));
      B.diveState={player:index,startX:runner.x,startZ:runner.z,vx,vz,distance,elapsed:0,duration:.98};
      footballPose(index,'dive',.98,vz>=0?1:-1);return false;
     }
