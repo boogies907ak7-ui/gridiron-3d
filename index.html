@@ -2521,8 +2521,8 @@ function choose(title,labels){return new Promise(res=>{const P=$('panel');P.inne
  const done=i=>{key=null;P.innerHTML='';res(i)};labels.forEach((l,i)=>{const b=document.createElement('button');b.textContent=(i+1)+' · '+l;b.onclick=()=>done(i);P.lastChild.append(b)});key=i=>{if(i<labels.length)done(i)}})}
 const AI_PROFILES={
  easy:{decision:.22,defenseSpeed:.82,offenseSpeed:.88,tackleChance:.66,pickScale:.72,catchScale:.91,throwDelay:3.15,escapeAt:2.8},
- normal:{decision:.62,defenseSpeed:1,offenseSpeed:1,tackleChance:.84,pickScale:1,catchScale:1,throwDelay:2.35,escapeAt:3.5},
- hard:{decision:.96,defenseSpeed:1.13,offenseSpeed:1.1,tackleChance:.94,pickScale:1.18,catchScale:1.07,throwDelay:1.8,escapeAt:4.1}
+ normal:{decision:.85,defenseSpeed:1.12,offenseSpeed:1.1,tackleChance:.90,pickScale:1.05,catchScale:1.04,throwDelay:1.95,escapeAt:4.2},
+ hard:{decision:1,defenseSpeed:1.28,offenseSpeed:1.22,tackleChance:.97,pickScale:1.12,catchScale:1.10,throwDelay:1.45,escapeAt:5.2}
 };
 let GAME_DIFFICULTY='normal';
 const aiProfile=()=>AI_PROFILES[GAME_DIFFICULTY]||AI_PROFILES.normal;
@@ -2750,7 +2750,7 @@ function livePlay(po,pd){if(online&&ONLINE_SIDE!==G.poss)return netWatchPlay();r
   else if(hOff)ctl=(!B.th&&B.car>=0&&B.car<11)?B.car:-1;
   else ctl=-1;
   B.ctl=ctl;const spd=(kd.ShiftLeft||kd.ShiftRight||inp.sp)?1:0,blockWindow=B.t<blockSeconds&&!B.th&&!B.intReturning,blockWindowFor=j=>!!B.blockPairs[j]&&B.blockPairs[j].shed<1&&!B.th&&!B.intReturning;
-  for(const [j,pair] of Object.entries(B.blockPairs)){if(!blockWindowFor(j))continue;if(hyp(P(pair.blocker),P(Number(j)))<2.8)pair.shed+=dt*pair.rate;pair.x-=d*dt*pair.rate*.75;}
+  for(const [j,pair] of Object.entries(B.blockPairs)){if(!blockWindowFor(j))continue;if(hyp(P(pair.blocker),P(Number(j)))<2.8)pair.shed+=dt*pair.rate*(B.onlineLive||!hOff?1:ai.defenseSpeed);pair.x-=d*dt*pair.rate*.75;}
   let remoteControlledIndex=-1;
   if(B.onlineLive&&remotePacket&&Number.isInteger(remotePacket.index)){
    const candidate=remotePacket.index,remoteOwnsOffense=!hOff&&candidate>=0&&candidate<11;
@@ -2881,7 +2881,7 @@ function livePlay(po,pd){if(online&&ONLINE_SIDE!==G.poss)return netWatchPlay();r
     else if(k===5){const q=P(10);mv(j,q.x+d*1.2,q.z,sp,dt)}
     else if(k<7){mv(j,los+d*5,p.z,sp,dt)}
     else{const q=P([6,7,8,5][k-7]),coverage=fieldRating(j,(pd===2||pd===3)?'zoneCoverage':'manCoverage'),recognition=fieldRating(j,'playRecognition');
-     const cushion=Math.max(1.1,3.0-coverage*.015-recognition*.006),coverageSpeed=sp*(.82+coverage*.0018+recognition*.0009);
+     const cushion=Math.max(.65,(3.0-coverage*.015-recognition*.006)/(B.onlineLive||!hOff?1:ai.defenseSpeed**2)),coverageSpeed=sp*(.82+coverage*.0018+recognition*.0009);
      mv(j,q.x+d*cushion,q.z*(pd===2?.6:1)+(pd===2?p.z*.4:0),coverageSpeed,dt)}
    }
    // CPU quarterback stays in the pocket, but escapes forward when pressure gets close.
