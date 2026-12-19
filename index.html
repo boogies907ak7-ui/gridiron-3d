@@ -2632,7 +2632,7 @@ function livePlay(po,pd){if(online&&ONLINE_SIDE!==G.poss)return netWatchPlay();r
   B.blockPairs[defender]={blocker,x:(bp.x+dp.x)*.5,z:(bp.z+dp.z)*.5};
   const blockSkill=(fieldRating(blocker,run?'runBlock':'passBlock')*.32+fieldRating(blocker,run?'runBlockPower':'passBlockPower')*.18+fieldRating(blocker,run?'runBlockFinesse':'passBlockFinesse')*.12+fieldRating(blocker,'strength')*.16+fieldRating(blocker,'impactBlock')*.12+fieldRating(blocker,'awareness')*.10);
   const rushSkill=(Math.max(fieldRating(defender,'powerMoves'),fieldRating(defender,'finesseMoves'))*.34+fieldRating(defender,'blockShed')*.28+fieldRating(defender,'strength')*.18+fieldRating(defender,'awareness')*.10+fieldRating(defender,'pursuit')*.10);
-  B.blockUntil[defender]=Math.max(3.0,Math.min(7.2,4.85+(blockSkill-rushSkill)*.031));
+  B.blockPairs[defender].shed=0;B.blockPairs[defender].rate=Math.max(.09,Math.min(.65,.25+(rushSkill-blockSkill)*.006+(B.rand()-.5)*.18));B.blockPairs[defender].edge=defender%2?1:-1;
  }
  $('panel').innerHTML='<p>Offense only: Move WASD/arrows or drag · Shift sprint · Space juke · Q spin · F stiff arm (offline) · E leap + dive for extra yards · 1–5 throw · Defense is AI-controlled</p><div class=bs><button id=bsp>Sprint (hold)</button><button id=bju>Juke (Space)</button><button id=bdv>Leap + Dive (E)</button></div>';
  $('bsp').onpointerdown=()=>inp.sp=1;$('bsp').onpointerup=()=>inp.sp=0;$('bsp').onpointerleave=()=>inp.sp=0;$('bju').onpointerdown=()=>B.act=1;$('bdv').onpointerdown=()=>B.dive=1;
@@ -2749,7 +2749,8 @@ function livePlay(po,pd){if(online&&ONLINE_SIDE!==G.poss)return netWatchPlay();r
   if(B.intReturning)ctl=hOff?closestOffensePlayer(P(B.intPlayer)):B.intPlayer;
   else if(hOff)ctl=(!B.th&&B.car>=0&&B.car<11)?B.car:-1;
   else ctl=-1;
-  B.ctl=ctl;const spd=(kd.ShiftLeft||kd.ShiftRight||inp.sp)?1:0,blockWindow=B.t<blockSeconds&&!B.th&&!B.intReturning,blockWindowFor=j=>B.t<(B.blockUntil[j]??blockSeconds)&&!B.th&&!B.intReturning;
+  B.ctl=ctl;const spd=(kd.ShiftLeft||kd.ShiftRight||inp.sp)?1:0,blockWindow=B.t<blockSeconds&&!B.th&&!B.intReturning,blockWindowFor=j=>!!B.blockPairs[j]&&B.blockPairs[j].shed<1&&!B.th&&!B.intReturning;
+  for(const [j,pair] of Object.entries(B.blockPairs)){if(!blockWindowFor(j))continue;if(hyp(P(pair.blocker),P(Number(j)))<2.8)pair.shed+=dt*pair.rate;pair.x-=d*dt*pair.rate*.75;}
   let remoteControlledIndex=-1;
   if(B.onlineLive&&remotePacket&&Number.isInteger(remotePacket.index)){
    const candidate=remotePacket.index,remoteOwnsOffense=!hOff&&candidate>=0&&candidate<11;
@@ -2863,7 +2864,7 @@ function livePlay(po,pd){if(online&&ONLINE_SIDE!==G.poss)return netWatchPlay();r
     if(isRusher&&blockWindowFor(j)){
      footballPose(j,'rush',.64,j%2?1:-1);
      const pair=B.blockPairs[j];
-     if(pair)mv(j,pair.x+d*.62,pair.z,4.3,dt);
+     if(pair)mv(j,pair.x+d*.62,pair.z+pair.edge*Math.min(1.9,pair.shed*2.1),4.3,dt);
      else{const blocker=B.defenderBlock[j];if(blocker!==undefined){const bpos=P(blocker);mv(j,bpos.x+d*.62,bpos.z,4.0,dt)}else mv(j,los+d*.95,p.z,2.4,dt)}
      continue;
     }
@@ -2876,7 +2877,7 @@ function livePlay(po,pd){if(online&&ONLINE_SIDE!==G.poss)return netWatchPlay();r
     if(B.scramble&&B.car===9){const q=P(9);mv(j,q.x,q.z,sp+1.5,dt);continue}
     if(B.car>=0&&B.car!==9){const q=P(B.car);mv(j,q.x,q.z,sp+1,dt);continue}
     if(run&&B.car===9){const q=P(9);mv(j,q.x,q.z,sp,dt);continue}
-    if(k<4||(k<7&&pd===1)){const q=P(9);mv(j,q.x,q.z,sp*(B.t<blk?.55:1),dt)}
+    if(k<4||(k<7&&pd===1)){const q=P(9);mv(j,q.x,q.z,sp,dt)}
     else if(k===5){const q=P(10);mv(j,q.x+d*1.2,q.z,sp,dt)}
     else if(k<7){mv(j,los+d*5,p.z,sp,dt)}
     else{const q=P([6,7,8,5][k-7]),coverage=fieldRating(j,(pd===2||pd===3)?'zoneCoverage':'manCoverage'),recognition=fieldRating(j,'playRecognition');
@@ -2935,13 +2936,13 @@ function livePlay(po,pd){if(online&&ONLINE_SIDE!==G.poss)return netWatchPlay();r
 
   const liveCar=B.car>=0?P(B.car):null;
   if(!B.intReturning&&liveCar){
-   for(let j=11;j<22;j++)if(hyp(P(j),liveCar)<(B.diveState&&B.diveState.player===B.car?.94:1.25)&&!(B.cool[j]>0)){
+   for(let j=11;j<22;j++)if(!B.th&&!blockWindowFor(j)&&hyp(P(j),liveCar)<(B.diveState&&B.diveState.player===B.car?.94:1.25)&&!(B.cool[j]>0)){
     const tacklerSkill=fieldRating(j,'tackle')*.48+fieldRating(j,'hitPower')*.14+fieldRating(j,'strength')*.13+fieldRating(j,'awareness')*.12+fieldRating(j,'pursuit')*.13;
     const runnerSkill=fieldRating(B.car,'breakTackle')*.42+fieldRating(B.car,'strength')*.16+fieldRating(B.car,'agility')*.14+fieldRating(B.car,'stiffArm')*.14+fieldRating(B.car,'trucking')*.14;
     const baseTackle=B.onlineLive?.84:(hOff?ai.tackleChance:.9),tackleChance=Math.max(.42,Math.min(.98,baseTackle+(tacklerSkill-runnerSkill)*.00265));
     if(B.rand()<tackleChance)return finish(B.car===9&&!run&&!B.scramble?'sack':'tk');B.cool[j]=.65;
    }
-   if(B.car===9&&B.t>10.5&&!B.scramble)return finish('sack');
+   
    if(liveCar.x*d>=50)return finish('td');
    if(Math.abs(liveCar.z)>26.1)return finish('tk');
   }
