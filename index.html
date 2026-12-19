@@ -2414,7 +2414,7 @@ const ord=['','1st','2nd','3rd','4th'];
 function scoreboardAbbr(teamIndex){return NFLVERSE_CODES[teamIndex]||TM[teamIndex][0].split(' ').map(w=>w[0]).join('').slice(0,3).toUpperCase()}
 function scoreboardClock(){
  // A real game-state clock: elapsed game time is charged after each completed play.
- const seconds=Math.max(0,Math.ceil(G?.clockSeconds??900));
+ const seconds=Math.max(0,Math.ceil(G?.clockSeconds??300));
  return `${Math.floor(seconds/60)}:${String(seconds%60).padStart(2,'0')}`;
 }
 function gameClockCost(result){
@@ -2430,7 +2430,7 @@ function gameClockCost(result){
  return 20;
 }
 async function advanceGameClock(result){
- const start=Math.max(0,Number(G.clockSeconds??900));
+ const start=Math.max(0,Number(G.clockSeconds??300));
  const charged=Math.min(start,gameClockCost(result));
  if(charged>0){
   // Animate the simulated game-time countdown so the broadcast clock visibly ticks.
@@ -2451,7 +2451,7 @@ async function advanceGameClock(result){
   G.q++;
   G.pl=0;
   if(G.q<=4){
-   G.clockSeconds=MH_PENDING_GAME?.kind==='quick'?180:900;
+   G.clockSeconds=MH_PENDING_GAME?.kind==='quick'?180:300;
    if(G.q===3){
     G.poss=1-G.poss;G.pos=25;G.down=1;G.ytg=10;
     periodMessage=' – HALFTIME!';
@@ -3041,7 +3041,7 @@ async function game(){while(G.q<=4){const n=++G.n,o=G.poss,d=1-o;hud();$('msg').
  }
  const[a,b]=G.sc;const championship=['superbowl','playoff'].includes(MH_PENDING_GAME?.kind);mhFinishGame(a,b);if(championship&&a!==b){const trophy=document.createElement('div');trophy.style.cssText='position:fixed;inset:0;z-index:10002;display:grid;place-items:center;background:#08121de8;color:white;text-align:center';trophy.innerHTML='<div><div style="font-size:80px">🏆</div><h1>'+mhEsc(TM[G.t[a>b?0:1]][0])+'</h1><p>POSTSEASON VICTORY · '+a+' – '+b+'</p><button>Continue</button></div>';document.body.append(trophy);trophy.querySelector('button').onclick=()=>trophy.remove();}$('msg').textContent=a==b?'Final: tie game '+a+'–'+b:'FINAL: '+nm(a>b?0:1)+' wins '+Math.max(a,b)+'–'+Math.min(a,b);
  $('panel').innerHTML='<button onclick="location.reload()">Play again</button>'}
-async function begin(t,seed){GAME_DIFFICULTY=$('difficulty').value||'normal';lastTouchdownEventId='';REMOTE_LIVE_INPUT=null;REMOTE_LIVE_ACTIONS=[];G={t,sc:[0,0],poss:0,pos:25,down:1,ytg:10,q:1,pl:0,n:0,clockSeconds:900,seed,lineups:[null,null],difficulty:GAME_DIFFICULTY,playerStamina:[Array(11).fill(100),Array(11).fill(100)]};const mode=MH_PENDING_GAME?.kind;if(mode==='quick')G.clockSeconds=180;if(mode==='comeback'){G.q=4;G.clockSeconds=120;G.sc=[21,28];G.pos=65;}if(mode==='goal'){G.q=4;G.clockSeconds=60;G.sc=[24,28];G.pos=95;}if(mode==='practice'){G.pos=50;} $('menu').hidden=true;buildNFLVenue(t[0]);await prepareRosters();await mhApplyGameLoadout();dress();form();look.set(wx(25),0,0);if(!['practice','comeback','goal'].includes(mode))await kickoffAnimation();form();dress();game()}
+async function begin(t,seed){GAME_DIFFICULTY=$('difficulty').value||'normal';lastTouchdownEventId='';REMOTE_LIVE_INPUT=null;REMOTE_LIVE_ACTIONS=[];G={t,sc:[0,0],poss:0,pos:25,down:1,ytg:10,q:1,pl:0,n:0,clockSeconds:300,seed,lineups:[null,null],difficulty:GAME_DIFFICULTY,playerStamina:[Array(11).fill(100),Array(11).fill(100)]};const mode=MH_PENDING_GAME?.kind;if(mode==='quick')G.clockSeconds=180;if(mode==='comeback'){G.q=4;G.clockSeconds=120;G.sc=[21,28];G.pos=65;}if(mode==='goal'){G.q=4;G.clockSeconds=60;G.sc=[24,28];G.pos=95;}if(mode==='practice'){G.pos=50;} $('menu').hidden=true;buildNFLVenue(t[0]);await prepareRosters();await mhApplyGameLoadout();dress();form();look.set(wx(25),0,0);if(!['practice','comeback','goal'].includes(mode))await kickoffAnimation();form();dress();game()}
 $('go').onclick=async()=>{wakeGameAudio();const md=$('md').value,h=+$('th').value,a=+$('ta').value;
  $('go').disabled=true;$('st').textContent='';ONLINE_SIDE=null;REMOTE_LIVE_INPUT=null;REMOTE_LIVE_ACTIONS=[];online=null;
  try{
