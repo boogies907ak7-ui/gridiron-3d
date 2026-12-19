@@ -2092,7 +2092,9 @@ function limbs(){
    arm0X=-1.25;arm1X=-1.25;arm0Z=-1.3;arm1Z=1.3;
    lean=.58*pulse;twist=.24*side*pulse;rootPitch=1.25*Math.sin(phase*Math.PI/2);actionDrop=.38*pulse;
    leftSwing=stride*.35;rightSwing=-stride*.35;leftKnee=Math.max(leftKnee,.7*pulse);rightKnee=Math.max(rightKnee,.7*pulse);
-  }else if(name==='juke'){
+  }else if(name==='spin'){twist=side*phase*Math.PI*2;arm0X=-.9;arm1X=-.9;leftSwing=stride*.6;rightSwing=-stride*.6;
+   }else if(name==='stiffArm'){lean=.18*side*pulse;arm0X=-1.5*pulse;arm0Z=-.9*pulse;arm1X=-.8;
+   }else if(name==='juke'){
    lean=.23*side*pulse;twist=.32*side*pulse;arm0X=-.75;arm1X=-.75;arm0Z=-.85*side;arm1Z=.85*side;
    leftSwing=stride*1.2;rightSwing=-stride*1.2;
    }else if(name==='dive'){
@@ -2388,6 +2390,7 @@ function resolve(po,pd,r,tg=0){const ot=TM[G.t[G.poss]],dt=TM[G.t[1-G.poss]],rt=
  else{o.k='punt';o.net=Math.round(Math.min(100-p+10,42+gs()*6))}
  return o}
 function apply(r){const o=G.poss,p=G.pos;let m=r.m||'';
+ if(ONLINE_SIDE===null&&(r.k==='run'||r.k==='pass')&&!r.to&&mb((G.seed+G.n*1733+7919)|0)()<.025){const loss=Math.min(10,Math.max(1,p-1));G.pos=Math.max(1,p-loss);G.ytg+=loss;G.pl++;r.y=0;r.comp=false;r.inc=false;r._td=false;r.penalty=true;return 'FLAG: Offensive holding. '+loss+' yard penalty. Replay down.';}
  const turn=np=>{G.poss=1-G.poss;G.pos=Math.max(1,Math.min(99,np));G.down=1;G.ytg=Math.min(10,100-G.pos)};
  if(r.k=='fg'){if(r.ok){G.sc[o]+=3;m='FIELD GOAL IS GOOD! +3';turn(25)}else{m='Field goal is no good.';turn(Math.max(20,100-p))}}
  else if(r.k=='punt'){const l=p+r.net;m='Punt: '+r.net+' yards';turn(l>=100?20:100-l)}
@@ -2410,7 +2413,7 @@ function scoreboardClock(){
 function gameClockCost(result){
  // Approximate NFL dead-ball timing: incomplete throws stop the clock quickly,
  // while runs and completions consume more time.
- if(result.k==='fg'||result.k==='punt')return 8;
+ if(result.penalty)return 10;if(result.k==='fg'||result.k==='punt')return 8;
  if(result.k==='pass'&&result.sack)return 25;
  if(result.k==='pass'&&result.int)return 20;
  if(result.k==='pass'&&result.inc)return 5;
@@ -2559,7 +2562,7 @@ async function ask(slot,kind){const ty=slotT[slot];
  if(kind=='O'&&(v==2||v==3)&&!LIVE)v+=10*await choose('Throw it to…',TG.map(t=>t.n));
  if(online)online.emit('pick',{k,v});return v}
 const inp={sp:0,jx:0,jy:0},kd={};let js=null;
-addEventListener('keydown',e=>{kd[e.code]=1;const B=G&&G.lv,tag=document.activeElement?.tagName;if(B&&!e.repeat&&!['INPUT','SELECT','TEXTAREA'].includes(tag)){if(e.key>='1'&&e.key<='5'){e.preventDefault();B.throwTo(Number(e.key)-1)}if(e.code==='Space'){e.preventDefault();B.act=1}if(e.code==='KeyE'){e.preventDefault();B.dive=1}}});
+addEventListener('keydown',e=>{kd[e.code]=1;const B=G&&G.lv,tag=document.activeElement?.tagName;if(B&&!e.repeat&&!['INPUT','SELECT','TEXTAREA'].includes(tag)){if(e.key>='1'&&e.key<='5'){e.preventDefault();B.throwTo(Number(e.key)-1)}if(e.code==='Space'){e.preventDefault();B.act=1}if(e.code==='KeyE'){e.preventDefault();B.dive=1}if(!B.onlineLive&&['KeyQ','KeyF'].includes(e.code)){e.preventDefault();B.skillMove=e.code==='KeyQ'?'spin':'stiffArm';B.act=1}}});
 addEventListener('keyup',e=>kd[e.code]=0);
 addEventListener('pointerdown',e=>{if(G&&G.lv&&!e.target.closest('button'))js={x:e.clientX,y:e.clientY}});
 addEventListener('pointermove',e=>{if(js){const dx=e.clientX-js.x,dy=e.clientY-js.y,m=Math.max(Math.hypot(dx,dy),55);inp.jx=dx/m;inp.jy=-dy/m}});
@@ -2576,7 +2579,7 @@ function playerStamina(index){const id=playerIdentity(index);return G?.playerSta
 function setPlayerStamina(index,value){const id=playerIdentity(index);if(G?.playerStamina?.[id.side])G.playerStamina[id.side][id.slot]=Math.max(0,Math.min(100,value))}
 function playerMoveScale(index){
  const speed=fieldRating(index,'speed'),accel=fieldRating(index,'acceleration'),staminaRating=fieldRating(index,'stamina');
- const energy=playerStamina(index),fatigue=.76+.24*(energy/100);
+ const energy=playerStamina(index),fatigue=.62+.38*(energy/100);
  return (.70+speed*.00425)*(.91+accel*.0013)*(.91+staminaRating*.0013)*fatigue*mhInjuryFactor(fieldPlayer(index));
 }
 // Momentum makes speed, acceleration, agility and change-of-direction ratings visible in movement.
@@ -2596,7 +2599,7 @@ function ratedVectorMove(index,vx,vz,baseSpeed,dt,sprint=false){
  p.x+=u.liveVx*dt;p.z+=u.liveVz*dt;
  const id=playerIdentity(index),st=playerStamina(index),staminaRating=fieldRating(index,'stamina');
  if(G?.playerStamina?.[id.side]){
-  const drain=mag>.05?(sprint?1.7:.46)*(1.22-staminaRating*.0025):-.9;
+  const drain=mag>.05?(sprint?2.5:.65)*(1.22-staminaRating*.0025):-.9;
   setPlayerStamina(index,st-drain*dt);
  }
 }
@@ -2620,7 +2623,7 @@ function livePlay(po,pd){return new Promise(res=>{
   const rushSkill=(Math.max(fieldRating(defender,'powerMoves'),fieldRating(defender,'finesseMoves'))*.34+fieldRating(defender,'blockShed')*.28+fieldRating(defender,'strength')*.18+fieldRating(defender,'awareness')*.10+fieldRating(defender,'pursuit')*.10);
   B.blockUntil[defender]=Math.max(3.0,Math.min(7.2,4.85+(blockSkill-rushSkill)*.031));
  }
- $('panel').innerHTML='<p>Offense only: Move WASD/arrows or drag · Shift sprint · Space juke · E leap + dive for extra yards · 1–5 throw · Defense is AI-controlled</p><div class=bs><button id=bsp>Sprint (hold)</button><button id=bju>Juke (Space)</button><button id=bdv>Leap + Dive (E)</button></div>';
+ $('panel').innerHTML='<p>Offense only: Move WASD/arrows or drag · Shift sprint · Space juke · Q spin · F stiff arm (offline) · E leap + dive for extra yards · 1–5 throw · Defense is AI-controlled</p><div class=bs><button id=bsp>Sprint (hold)</button><button id=bju>Juke (Space)</button><button id=bdv>Leap + Dive (E)</button></div>';
  $('bsp').onpointerdown=()=>inp.sp=1;$('bsp').onpointerup=()=>inp.sp=0;$('bsp').onpointerleave=()=>inp.sp=0;$('bju').onpointerdown=()=>B.act=1;$('bdv').onpointerdown=()=>B.dive=1;
   const finish=kind=>{
   if(B.ph=='over')return;B.ph='over';const c=B.car>=0?P(B.car):ball.position,y=Math.round((c.x-los)*d);let r,poseDelay=0;
@@ -2900,8 +2903,8 @@ function livePlay(po,pd){return new Promise(res=>{
      B.diveState={player:index,startX:runner.x,startZ:runner.z,vx,vz,distance,elapsed:0,duration:.98};
      footballPose(index,'dive',.98,vz>=0?1:-1);return false;
     }
-    footballPose(B.car,'juke',.56,B.car%2?1:-1);
-    const jukeSkill=fieldRating(B.car,'juke')*.38+fieldRating(B.car,'spin')*.20+fieldRating(B.car,'agility')*.22+fieldRating(B.car,'cod')*.20;
+    if(B.t<(B.nextSkillTime||0))return false;const move=B.skillMove||'juke';B.skillMove=null;B.nextSkillTime=B.t+.85;setPlayerStamina(B.car,playerStamina(B.car)-4);footballPose(B.car,move,.56,B.car%2?1:-1);
+    const jukeSkill=fieldRating(B.car,move)*.65+fieldRating(B.car,'agility')*.20+fieldRating(B.car,'cod')*.15;
     for(let j=11;j<22;j++)if(hyp(P(j),runner)<3.6){const tackleSkill=fieldRating(j,'tackle')*.55+fieldRating(j,'awareness')*.25+fieldRating(j,'agility')*.20;B.cool[j]=Math.max(.25,Math.min(1.35,.55+(jukeSkill-tackleSkill)*.012))}return false
    }
    if(defenderIndex>=11&&defenderIndex<22&&hyp(P(defenderIndex),runner)<3.2){
@@ -3007,7 +3010,7 @@ async function game(){while(G.q<=4){const n=++G.n,o=G.poss,d=1-o;hud();$('msg').
   if(soloCpuOffense)r=await simulateCpuOffensivePlay();
   else if(LIVE&&po<4)r=await livePlay(po,pd);
   else{r=R0();await anim(r)}
-  const mhPrePlay={poss:G.poss,pos:G.pos,down:G.down,ytg:G.ytg,q:G.q,clockSeconds:G.clockSeconds,seed:G.seed,teams:G.t.slice()};mhApplyWeatherToResult(r);const scoringSide=G.poss;const m=apply(r);mhRecordPlay(r,m,mhPrePlay,scoringSide);$('msg').textContent=m;hud();playByPlayResult(r,m,scoringSide);if(G.playerStamina)for(const side of G.playerStamina)for(let i=0;i<side.length;i++)side[i]=Math.min(100,side[i]+5.5);const periodMessage=await advanceGameClock(r);if(periodMessage){$('msg').textContent=m+periodMessage;hud();if(periodMessage.includes('HALFTIME'))mhShowHalftime()}
+  const mhPrePlay={poss:G.poss,pos:G.pos,down:G.down,ytg:G.ytg,q:G.q,clockSeconds:G.clockSeconds,seed:G.seed,teams:G.t.slice()};mhApplyWeatherToResult(r);const scoringSide=G.poss;const m=apply(r);mhRecordPlay(r,m,mhPrePlay,scoringSide);$('msg').textContent=m;hud();playByPlayResult(r,m,scoringSide);if(G.playerStamina)for(const side of G.playerStamina)for(let i=0;i<side.length;i++)side[i]=Math.min(100,side[i]+3.5);const periodMessage=await advanceGameClock(r);if(periodMessage){$('msg').textContent=m+periodMessage;hud();if(periodMessage.includes('HALFTIME'))mhShowHalftime()}
   const kickoffAfterScore=m.startsWith('TOUCHDOWN!')||(r.k==='fg'&&r.ok);
   if(m.startsWith('TOUCHDOWN!')){
    const scorer=Number.isInteger(r.scorer)?r.scorer:(r.k==='pass'?(TG[r.t]?.i??6):10);
