@@ -1793,7 +1793,7 @@ $('ratingsOverlay').addEventListener('click',e=>{if(e.target===$('ratingsOverlay
 $('ratingsTeam').onchange=renderPlayerRatings;$('ratingsPosition').onchange=renderPlayerRatings;$('ratingsSearch').oninput=renderPlayerRatings;
 addEventListener('keydown',e=>{if(e.key==='Escape')$('ratingsOverlay').hidden=true});
 // ---- 3D scene
-const R=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});R.setPixelRatio(Math.min(devicePixelRatio,1.75));R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=0.62;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;document.body.prepend(R.domElement);
+const R=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});R.setPixelRatio(Math.min(devicePixelRatio,navigator.maxTouchPoints?1.25:1.75));R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=0.62;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;document.body.prepend(R.domElement);
 const S=new THREE.Scene();S.background=new THREE.Color(0x030711);S.fog=new THREE.Fog(0x050913,92,220);
 const C=new THREE.PerspectiveCamera(50,1,.1,400),look=new THREE.Vector3();
 S.add(new THREE.HemisphereLight(0x60789a,0x070b10,.20));const sun=new THREE.DirectionalLight(0x899bb8,.13);sun.position.set(-30,70,38);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-82;sun.shadow.camera.right=82;sun.shadow.camera.top=72;sun.shadow.camera.bottom=-72;sun.shadow.camera.near=1;sun.shadow.camera.far=190;S.add(sun);
@@ -2582,9 +2582,9 @@ function controllerLoop(){try{pollController()}catch(e){console.warn('Controller
 
 addEventListener('keydown',e=>{kd[e.code]=1;const B=G&&G.lv,tag=document.activeElement?.tagName;if(B&&!e.repeat&&!['INPUT','SELECT','TEXTAREA'].includes(tag)){if(e.key>='1'&&e.key<='5'){e.preventDefault();B.throwTo(Number(e.key)-1)}if(e.code==='Space'){e.preventDefault();B.act=1}if(e.code==='KeyE'){e.preventDefault();B.dive=1}if(['KeyQ','KeyF'].includes(e.code)&&(!online||ONLINE_SIDE===G.poss)){e.preventDefault();B.skillMove=e.code==='KeyQ'?'spin':'stiffArm';B.act=1}}});
 addEventListener('keyup',e=>kd[e.code]=0);
-addEventListener('pointerdown',e=>{if(G&&G.lv&&!e.target.closest('button'))js={x:e.clientX,y:e.clientY}});
-addEventListener('pointermove',e=>{if(js){const dx=e.clientX-js.x,dy=e.clientY-js.y,m=Math.max(Math.hypot(dx,dy),55);inp.jx=dx/m;inp.jy=-dy/m}});
-addEventListener('pointerup',()=>{js=null;inp.jx=inp.jy=0;inp.sp=0});
+addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&G&&G.lv&&!e.target.closest('button'))js={x:e.clientX,y:e.clientY}});
+addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&js){const dx=e.clientX-js.x,dy=e.clientY-js.y,m=Math.max(Math.hypot(dx,dy),55);inp.jx=dx/m;inp.jy=-dy/m}});
+addEventListener('pointerup',e=>{if(e.pointerType==='mouse'&&js){js=null;inp.jx=inp.jy=0}});
 const RB=TG.map((t,k)=>{const b=document.createElement('div');b.className='rb';b.textContent=k+1;b.title=t.n;b.onpointerdown=e=>{e.stopPropagation();G&&G.lv&&G.lv.throwTo(k)};document.body.append(b);return b});
 function fieldPlayer(index){
  if(!G||!G.lineups)return null;
@@ -3662,4 +3662,99 @@ if(MH.boothStyle&&$('commentaryStyle'))$('commentaryStyle').value=MH.boothStyle;
 
 
 
+<style>
+#touchDeck{display:none}
+body.touchLive #touchDeck{display:block;position:fixed;inset:0;z-index:15;pointer-events:none;--side:max(16px,env(safe-area-inset-left),env(safe-area-inset-right));--floor:max(14px,env(safe-area-inset-bottom));--key:clamp(46px,7vw,58px);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+body.touchLive #panel,body.touchLive #rosterStatus{display:none!important}
+body.touchLive{touch-action:none;overscroll-behavior:none}
+#touchDeck *{box-sizing:border-box}
+#touchDeck button,#thumbBase{pointer-events:auto;touch-action:none;border:1px solid #ffffff65;background:#081729dc;color:white;box-shadow:0 3px 12px #0005;backdrop-filter:blur(5px);margin:0;padding:0;border-radius:16px;height:var(--key);font:800 12px system-ui;letter-spacing:.02em;text-transform:uppercase;transform:none}
+#thumbBase{position:absolute;left:var(--side);bottom:var(--floor);width:clamp(112px,31vmin,150px);height:auto;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#08172980 0 52%,#ffffff44 53%,#08172999 55%)}
+#thumbBase.fast{border-color:#c7f450;box-shadow:inset 0 0 18px #c7f45075}#thumbBase.fast i{background:#c7f450}
+#thumbBase i{position:absolute;inset:29%;border-radius:50%;background:#e6f1fcdb;border:2px solid white;box-shadow:0 3px 9px #0006}
+#touchKeys{position:absolute;right:var(--side);bottom:var(--floor);display:grid;grid-template-columns:repeat(2,clamp(68px,10vw,90px));gap:7px}
+#touchDeck #touchSprint{grid-column:1/-1;background:#c7f450;color:#091521;border-color:#eaffab}
+#touchDeck button:active,#touchDeck #touchSprint.held{background:white;color:#081729;box-shadow:0 0 0 3px #b5ed4e80}
+#touchDeck #touchTackle{background:#dfff81;color:#091521}
+#touchTargets{position:absolute;right:var(--side);bottom:calc(var(--floor) + var(--key)*3 + 24px);display:flex;gap:5px}
+#touchTargets button{width:clamp(46px,7vw,60px);color:#ffdd61;font-size:17px;border-color:#ffdd61aa}
+#touchTargets small{display:block;font:750 10px system-ui;color:inherit}
+#touchDeck [hidden]{display:none!important}
+#touchWho{position:absolute;bottom:calc(var(--floor) + var(--key)*2 + 14px);right:var(--side);font:750 12px system-ui;background:#081729dc;color:white;padding:6px 10px;border-radius:9px}
+body.touchLive .rb{width:38px;height:38px;margin:-19px;touch-action:none}
+body.touchLive #msg{font-size:14px;top:22%}
+body.touchLive #commentaryBox{bottom:auto;top:30%;font-size:11px;width:70%;padding:5px}
+@media(pointer:coarse),(max-width:740px){
+#panel{max-height:55dvh;overflow-y:auto;overscroll-behavior:contain;z-index:12;padding:8px max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
+#panel .bs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(145px,44%),1fr));gap:6px}
+#panel button,#menu button,#menu select,#menu input{min-height:44px;touch-action:manipulation}
+#panel button{padding:6px;font-size:13px;white-space:normal;line-height:1.2}
+#menu select,#menu input{font-size:16px}
+#menu,.g3-modal{box-sizing:border-box;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.g3-modal-window{box-sizing:border-box;max-width:100%;max-height:90dvh;padding:12px}
+#rosterStatus{max-height:12dvh;overflow:auto}
+#hud{max-width:100%;box-sizing:border-box}
+}
+@media(max-height:500px) and (orientation:landscape){
+body.touchLive #touchDeck{--key:44px}
+#touchTargets{bottom:calc(var(--floor) + 154px)}
+body.touchLive #commentaryBox{display:none}
+body.touchLive #msg{top:26%;width:46%;margin:auto;font-size:12px}
+#hud{transform:scale(.78);transform-origin:top center}
+}
+@media(max-width:360px){#touchKeys{grid-template-columns:repeat(2,62px)}#thumbBase{width:100px}}
+</style>
+<section id="touchDeck" aria-label="Touch controls">
+<div id="thumbBase" aria-label="Move"><i></i></div>
+<div id="touchTargets"></div><div id="touchWho"></div>
+<div id="touchKeys">
+<button id="touchSprint">Hold sprint</button>
+<button data-move="juke">Juke</button><button data-move="dive">Dive</button>
+<button data-move="spin">Spin</button><button data-move="stiffArm">Stiff arm</button>
+<button id="touchSwitch">Switch</button><button id="touchTackle">Tackle</button>
+</div></section>
+<script>
+(()=>{
+const deck=document.getElementById('touchDeck'),stick=deck.querySelector('#thumbBase'),sprint=deck.querySelector('#touchSprint'),targets=deck.querySelector('#touchTargets'),who=deck.querySelector('#touchWho');
+const moves=[...deck.querySelectorAll('[data-move]')],swap=deck.querySelector('#touchSwitch'),tackle=deck.querySelector('#touchTackle');
+let fast=false,owner=null,runner=null,play=null,def=false,touch=navigator.maxTouchPoints>0||matchMedia('(pointer:coarse)').matches;
+const releaseStick=()=>{if(owner!==null){owner=null;fast=false;inp.sp=runner!==null?1:0;inp.jx=inp.jy=0;stick.classList.remove("fast");stick.firstChild.style.transform=''}};
+const releaseSprint=()=>{if(runner!==null){runner=null;inp.sp=fast?1:0;sprint.classList.remove('held')}};
+const clear=()=>{releaseStick();releaseSprint()};
+function drag(e){
+ if(e.pointerId!==owner)return;
+ const r=stick.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2,l=Math.hypot(x,y),limit=r.width*.31;
+ const scale=Math.min(1,l/limit),gain=Math.max(0,(scale-.1)/.9)/(l||1);
+ fast=l>=r.width*.44;inp.sp=fast||runner!==null?1:0;stick.classList.toggle("fast",fast);
+ inp.jx=x*gain;inp.jy=-y*gain;
+ stick.firstChild.style.transform='translate('+inp.jx*limit+'px,'+(-inp.jy*limit)+'px)';
+}
+function bind(el,fn){el.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(play&&G.lv===play)fn(e)})}
+bind(stick,e=>{if(owner!==null)return;stick.setPointerCapture(e.pointerId);owner=e.pointerId;drag(e)});
+stick.onpointermove=drag;
+bind(sprint,e=>{if(runner!==null)return;sprint.setPointerCapture(e.pointerId);runner=e.pointerId;inp.sp=1;sprint.classList.add('held')});
+for(const type of ['pointerup','pointercancel','lostpointercapture']){
+ stick.addEventListener(type,e=>{if(owner===e.pointerId)releaseStick()});
+ sprint.addEventListener(type,e=>{if(runner===e.pointerId)releaseSprint()});
+}
+addEventListener('blur',clear);addEventListener('resize',clear);document.addEventListener('visibilitychange',clear);
+deck.oncontextmenu=e=>e.preventDefault();
+moves.forEach(b=>bind(b,()=>{if(b.dataset.move==='dive')play.dive=1;else{play.skillMove=b.dataset.move;play.act=1}}));
+bind(swap,()=>play.throwTo(0));bind(tackle,()=>play.act=1);
+['L WR','R WR','SLOT','TE','RB'].forEach((name,i)=>{const b=document.createElement('button');b.innerHTML=(i+1)+'<small>'+name+'</small>';b.setAttribute('aria-label','Pass to '+name);targets.append(b);bind(b,()=>play.throwTo(i))});
+function refresh(){
+ const next=typeof G==='object'&&G?.lv||null;
+ if(next!==play){
+  clear();play=next;document.body.classList.toggle('touchLive',!!play);
+  if(play){def=!!online&&ONLINE_SIDE!==G.poss;swap.hidden=tackle.hidden=who.hidden=!def;moves.forEach(b=>b.hidden=def)}
+ }
+ if(play){
+  targets.hidden=def||play.padRun||play.car!==9||!!play.th||!!play.scramble||!!play.intReturning;
+  if(def){const p=fieldPlayer(play.ctl);const label=p?'#'+p.number+' '+p.name:'Defender '+(play.ctl-10);if(who.textContent!==label)who.textContent=label}
+ }
+ requestAnimationFrame(refresh);
+}
+if(touch)refresh();
+})();
+</script>
 </body></html>
